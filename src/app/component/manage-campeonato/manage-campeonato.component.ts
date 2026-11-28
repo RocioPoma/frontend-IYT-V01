@@ -13,7 +13,7 @@ import { ConfirmationComponent } from '../dialog/confirmation/confirmation.compo
 import { DateAdapter } from '@angular/material/core';
 import { environment } from 'src/environments/environment';
 import { jwtDecode } from 'jwt-decode';
-import { rolPantalla } from '../../shared/permisos';
+import { puedeGestion, rolPantalla } from '../../shared/permisos';
 
 @Component({
   standalone: false,
@@ -23,6 +23,9 @@ import { rolPantalla } from '../../shared/permisos';
   styleUrls: ['./manage-campeonato.component.scss']
 })
 export class ManageCampeonatoComponent implements OnInit {
+  /** El comité técnico solo modifica los campeonatos de su gestión */
+  puedeGestion = (g: any) => puedeGestion(g);
+
   displayedColumns: string[] = ['nombre_campeonato', 'anfitrion', 'gestion', 'fecha_inicio', 'fecha_fin', 'convocatoria', 'acciones', 'ver'];
   dataSource: any; //almacena los tatos extraidos del backend
   responseMessage: any;

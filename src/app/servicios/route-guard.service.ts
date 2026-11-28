@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { SnackbarService } from './snackbar.service';
 import { GlobalCostants } from '../shared/global-constants';
-import { Grupo, leerToken, puede } from '../shared/permisos';
+import { Grupo, abrirGestion, leerToken, puede } from '../shared/permisos';
 
 /**
  * Protege las pantallas internas.
@@ -14,6 +14,7 @@ export class RouteGuardService {
   constructor(public router: Router, private snackbarService: SnackbarService) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
+    abrirGestion(null); // fuera de un campeonato no hay restricción de gestión (la ruta del campeonato la vuelve a fijar)
     const datos = leerToken();
     const vencido = !datos || (datos.exp && datos.exp * 1000 < Date.now());
     if (vencido) {

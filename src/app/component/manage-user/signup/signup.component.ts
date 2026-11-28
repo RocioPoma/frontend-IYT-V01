@@ -18,6 +18,9 @@ import { ClubService } from 'src/app/servicios/club.service';
   styleUrls: ['./signup.component.scss']
 })
 export class SignupComponent implements OnInit {
+  /** El comité técnico crea delegados de su propia gestión */
+  readonly esComite = leerToken()?.role === 'comite_tecnico';
+
   onAddUser = new EventEmitter();
   onEditUser = new EventEmitter();
   userForm: any = FormGroup;
@@ -49,7 +52,7 @@ export class SignupComponent implements OnInit {
       role: ['delegado', Validators.required],
       clubId: [null, Validators.required],
       // Gestión (año) en la que el delegado puede inscribir equipos
-      gestion: [new Date().getFullYear(), [Validators.min(2000), Validators.max(2100)]]
+      gestion: [this.esComite && leerToken()?.gestion ? Number(leerToken()!.gestion) : new Date().getFullYear(), [Validators.min(2000), Validators.max(2100)]]
       
     });
     this.publico = !!this.dialogData?.publico || !localStorage.getItem('token');
@@ -106,7 +109,7 @@ export class SignupComponent implements OnInit {
       password: formData.password,
       role:formData.role,
       clubId: formData.clubId,
-      gestion: formData.role === 'delegado' ? formData.gestion : null,
+      gestion: formData.role === 'delegado' || formData.role === 'comite_tecnico' ? formData.gestion : null,
     }
     this.userService.signup(data).subscribe((response: any) => {
       this.dialogRef.close();
@@ -135,7 +138,7 @@ export class SignupComponent implements OnInit {
       password: formData.password,
       role:formData.role,
       clubId: formData.clubId,
-      gestion: formData.role === 'delegado' ? formData.gestion : null
+      gestion: formData.role === 'delegado' || formData.role === 'comite_tecnico' ? formData.gestion : null
     }
     this.userService.update(data).subscribe((response: any) => {
       this.dialogRef.close();

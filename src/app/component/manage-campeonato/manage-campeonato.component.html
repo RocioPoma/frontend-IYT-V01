@@ -58,6 +58,10 @@
             <ng-container *ngIf="role !== 'user'"  matColumnDef="acciones">
                 <th mat-header-cell *matHeaderCellDef>Acciones</th>
                 <td mat-cell *matCellDef="let element" class="action-link">
+                  <span class="solo-consulta" *ngIf="!puedeGestion(element.gestion)" matTooltip="Campeonato de otra gestión">
+                    <mat-icon>visibility</mat-icon> Solo consulta
+                  </span>
+                  <ng-container *ngIf="puedeGestion(element.gestion)">
                     <button mat-icon-button color="primary" matTooltip="Modificar" (click)="handleEditAction(element)">
                         <mat-icon>edit</mat-icon>
                     </button>
@@ -68,6 +72,7 @@
                         matTooltip="Activar o desactivar campeonato" [checked]="element.status">
 
                     </mat-slide-toggle>
+                  </ng-container>
                 </td>
             </ng-container>
 

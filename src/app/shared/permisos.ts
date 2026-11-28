@@ -31,6 +31,7 @@ export interface DatosToken {
   email?: string;
   role?: string;
   id_club?: number;
+  gestion?: number | null;
   exp?: number;
 }
 
@@ -55,8 +56,36 @@ export function rolActual(): Rol | null {
   return (leerToken()?.role as Rol) || null;
 }
 
+// Gestión del campeonato que se está viendo (la fija la ruta al entrar a un campeonato; null fuera de él)
+let gestionAbierta: number | null = null;
+export function abrirGestion(g: number | string | null | undefined): void {
+  gestionAbierta = g === null || g === undefined || g === '' ? null : Number(g);
+}
+
+/** Módulos que pertenecen a un campeonato: fuera de su gestión, el comité técnico y el delegado solo consultan */
+const GRUPOS_DE_CAMPEONATO: Grupo[] = ['GESTION', 'PARTIDOS', 'EQUIPOS'];
+
+/** ¿El usuario puede modificar un campeonato de esa gestión? (el administrador siempre) */
+export function puedeGestion(gestion: number | string | null | undefined, datos: DatosToken | null = leerToken()): boolean {
+  if (!datos) return false;
+  const rol = datos.role;
+  if (rol !== 'comite_tecnico' && rol !== 'delegado') return true;
+  if (gestion === null || gestion === undefined || gestion === '') return true;
+  return !!datos.gestion && Number(datos.gestion) === Number(gestion);
+}
+
+/** Campeonato abierto de otra gestión: solo consulta */
+export function soloConsultaGestion(): boolean {
+  return gestionAbierta !== null && !puedeGestion(gestionAbierta);
+}
+export function gestionAbiertaActual(): number | null {
+  return gestionAbierta;
+}
+
 export function puede(grupo: Grupo, rol: string | null = rolActual()): boolean {
-  return !!rol && (GRUPOS[grupo] as string[]).includes(rol);
+  if (!rol || !(GRUPOS[grupo] as string[]).includes(rol)) return false;
+  if (GRUPOS_DE_CAMPEONATO.includes(grupo) && soloConsultaGestion()) return false;
+  return true;
 }
 
 export function nombreRol(rol: string | null | undefined): string {

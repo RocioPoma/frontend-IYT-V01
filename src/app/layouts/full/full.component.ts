@@ -1,3 +1,4 @@
+import { gestionAbiertaActual, leerToken, soloConsultaGestion } from 'src/app/shared/permisos';
 import { MediaMatcher } from '@angular/cdk/layout';
 import { ChangeDetectorRef, Component, OnDestroy, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,6 +16,11 @@ import { jwtDecode } from 'jwt-decode';
   styleUrls: []
 })
 export class FullComponent implements OnDestroy, AfterViewInit {
+  /** Campeonato de otra gestión abierto: el comité técnico / delegado solo consulta */
+  get soloConsulta(): boolean { return soloConsultaGestion(); }
+  get gestionAbierta(): number | null { return gestionAbiertaActual(); }
+  get miGestion(): number | null { return leerToken()?.gestion ?? null; }
+
   mobileQuery: MediaQueryList;
   usuario: any;
   private _mobileQueryListener: () => void;

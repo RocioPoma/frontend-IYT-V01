@@ -9,6 +9,7 @@ import { environment } from 'src/environments/environment';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ClubService } from 'src/app/servicios/club.service';
 import { COMUNIDADES, PATRON_ROMANO, normalizarNombre } from 'src/app/shared/comunidades';
+import { leerToken } from 'src/app/shared/permisos';
 
 @Component({
   standalone: false,
@@ -75,6 +76,14 @@ export class CampeonatoComponent implements OnInit {
       if (d.comunidad_anfitriona && !this.comunidades.includes(d.comunidad_anfitriona)) this.comunidades.push(d.comunidad_anfitriona);
       this.campeonatoForm.patchValue(this.dialogData.data);
     }
+    // El comité técnico solo crea o edita campeonatos de su gestión
+    if (this.gestionFija) this.campeonatoForm.controls.gestion.setValue(this.gestionFija);
+  }
+
+  /** Gestión del comité técnico (no la puede cambiar); null para el administrador */
+  get gestionFija(): number | null {
+    const t = leerToken();
+    return t?.role === 'comite_tecnico' && t.gestion ? Number(t.gestion) : null;
   }
 
   /** El número del campeonato siempre en mayúsculas */

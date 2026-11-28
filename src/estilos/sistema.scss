@@ -382,3 +382,10 @@ html .page-wrapper {
   width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
   background: #e0f2f1; color: var(--iyt-primario);
 }
+
+// Aviso de campeonato de otra gestión (solo consulta)
+.aviso-consulta {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 16px;
+  background: #fff8e1; border: 1px solid #ffe082; border-radius: var(--iyt-radio); color: #6d4c00; font-size: 14px;
+  mat-icon { color: #f9a825; flex: 0 0 auto; }
+}

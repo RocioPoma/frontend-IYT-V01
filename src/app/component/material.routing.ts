@@ -1,3 +1,4 @@
+import { gestionCampeonatoGuard } from '../servicios/gestion.guard';
 import { Routes } from '@angular/router';
 import { DashboardComponent } from '../dashboard/dashboard.component';
 import { BandejaComiteComponent } from '../solicitudes/bandeja-comite.component';
@@ -118,7 +119,7 @@ export const MaterialRoutes: Routes = [
     {
         path: 'dcampeonato/:id',
         component: ManageDetalleCampeonatoComponent,
-        canActivate: [RouteGuardService],
+        canActivate: [RouteGuardService, gestionCampeonatoGuard],
         data: {}
     },
     {
@@ -130,13 +131,13 @@ export const MaterialRoutes: Routes = [
     {
         path: 'dcategoria_campeonato/:id',
         component: ManageDcategoriaCampeonatoComponent,
-        canActivate: [RouteGuardService],
+        canActivate: [RouteGuardService, gestionCampeonatoGuard],
         data: {}
     },
     {
         path: 'dcategoria_f/:idc/:id_contempla',
         component: ManageDcategoriaFutbolComponent,
-        canActivate: [RouteGuardService],
+        canActivate: [RouteGuardService, gestionCampeonatoGuard],
         data: {}
     },
     {

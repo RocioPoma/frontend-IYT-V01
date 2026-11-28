@@ -75,10 +75,10 @@
                         <span *ngIf="userForm.controls.clubId.errors.pattern">Este campo es invalido.</span>
                     </mat-error>
                 </mat-form-field>
-                <mat-form-field appearance="fill" fxFlex *ngIf="!publico && userForm.controls.role.value === 'delegado'">
+                <mat-form-field appearance="fill" fxFlex *ngIf="!publico && (userForm.controls.role.value === 'delegado' || userForm.controls.role.value === 'comite_tecnico')">
                     <mat-label>Gestión asignada</mat-label>
-                    <input matInput type="number" formControlName="gestion" min="2000" max="2100">
-                    <mat-hint>Año de los campeonatos donde inscribe</mat-hint>
+                    <input matInput type="number" formControlName="gestion" min="2000" max="2100" [readonly]="esComite">
+                    <mat-hint>{{ userForm.controls.role.value === 'comite_tecnico' ? 'Año de los campeonatos que puede modificar' : (esComite ? 'La gestión de su comité técnico' : 'Año de los campeonatos donde inscribe') }}</mat-hint>
                 </mat-form-field>
             </div>
         </div>

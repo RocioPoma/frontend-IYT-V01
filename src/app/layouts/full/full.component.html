@@ -21,6 +21,12 @@
         </mat-sidenav>
         <mat-sidenav-content class="page-wrapper">
             <main class="page-content">
+                <div class="aviso-consulta" *ngIf="soloConsulta">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Campeonato de la <b>gestión {{ gestionAbierta }}</b>: solo consulta.
+                        <ng-container *ngIf="miGestion; else sinGestion">Usted modifica los campeonatos de la gestión {{ miGestion }}.</ng-container>
+                        <ng-template #sinGestion>Su usuario no tiene una gestión asignada.</ng-template></span>
+                </div>
                 <router-outlet></router-outlet>
             </main>
             <app-pie></app-pie>
