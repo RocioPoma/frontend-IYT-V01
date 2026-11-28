@@ -31,7 +31,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   canchas: Cancha[] = [];
   auspiciadores: any[] = [];
   cargando = true;
-  conSesion = !!leerToken();
+  /** Se calcula cada vez: si la sesión vence o se cierra, el botón cambia a "Iniciar sesión" */
+  get conSesion(): boolean {
+    return !!leerToken();
+  }
   imgUrl = environment.apiUrl + '/uploads/img/';
   private temporizador: any;
 

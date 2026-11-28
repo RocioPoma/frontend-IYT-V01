@@ -39,6 +39,11 @@ export function leerToken(): DatosToken | null {
   if (!token) return null;
   try {
     const datos = jwtDecode<DatosToken>(token);
+    // Sesión vencida: se descarta para que la página muestre "Iniciar sesión" desde el inicio
+    if (datos.exp && datos.exp * 1000 <= Date.now()) {
+      localStorage.removeItem('token');
+      return null;
+    }
     if (datos.role === 'user') datos.role = 'delegado'; // tokens antiguos
     return datos;
   } catch {
