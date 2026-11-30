@@ -1,3 +1,4 @@
+import { puede } from '../shared/permisos';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -19,6 +20,9 @@ import { urlDocumentoPrivado } from '../shared/permisos';
             .pestana { padding: 12px 4px; }`],
 })
 export class BandejaComiteComponent implements OnInit {
+  /** Aprobar / observar: comité técnico / administrador (el presidente solo consulta) */
+  readonly editable = puede('GESTION');
+
   nJugadores = 0;
   equipos: any[] = [];
   pases: any[] = [];

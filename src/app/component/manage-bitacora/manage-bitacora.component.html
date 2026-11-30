@@ -1,0 +1,93 @@
+<app-encabezado titulo="Bitácora" icono="history" subtitulo="Registro de todas las acciones realizadas en el sistema: quién, qué, cuándo y desde dónde.">
+    <button mat-stroked-button color="primary" (click)="reporte()"><mat-icon>picture_as_pdf</mat-icon> Reporte PDF</button>
+</app-encabezado>
+
+<mat-card class="barra-filtros filtros-bitacora">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Desde</mat-label>
+        <input matInput type="date" [(ngModel)]="filtro.desde" (change)="buscar()">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Hasta</mat-label>
+        <input matInput type="date" [(ngModel)]="filtro.hasta" (change)="buscar()">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Módulo</mat-label>
+        <mat-select [(ngModel)]="filtro.modulo" (selectionChange)="buscar()">
+            <mat-option value="">Todos</mat-option>
+            <mat-option *ngFor="let m of modulos" [value]="m">{{ m }}</mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Resultado</mat-label>
+        <mat-select [(ngModel)]="filtro.resultado" (selectionChange)="buscar()">
+            <mat-option value="">Todos</mat-option>
+            <mat-option value="ok">Correctos</mat-option>
+            <mat-option value="error">Con error / rechazados</mat-option>
+        </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Usuario o rol</mat-label>
+        <input matInput [(ngModel)]="filtro.usuario" (keyup.enter)="buscar()" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro-buscar">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Buscar en acción o datos</mat-label>
+        <input matInput [(ngModel)]="filtro.texto" (keyup.enter)="buscar()" autocomplete="off">
+    </mat-form-field>
+    <button mat-stroked-button color="primary" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+    <button mat-button (click)="limpiar()">Limpiar</button>
+</mat-card>
+
+<mat-progress-bar *ngIf="cargando" mode="indeterminate"></mat-progress-bar>
+<div class="tabla-contenedor">
+    <table mat-table [dataSource]="filas" multiTemplateDataRows>
+        <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+            <td mat-cell *matCellDef="let r" class="nowrap">{{ r.fecha }}</td>
+        </ng-container>
+        <ng-container matColumnDef="usuario">
+            <th mat-header-cell *matHeaderCellDef>Usuario</th>
+            <td mat-cell *matCellDef="let r">{{ r.usuario || '—' }}<div class="sub" *ngIf="r.rol">{{ nombreRol(r.rol) }}</div></td>
+        </ng-container>
+        <ng-container matColumnDef="modulo">
+            <th mat-header-cell *matHeaderCellDef>Módulo</th>
+            <td mat-cell *matCellDef="let r">{{ r.modulo }}</td>
+        </ng-container>
+        <ng-container matColumnDef="accion">
+            <th mat-header-cell *matHeaderCellDef>Acción</th>
+            <td mat-cell *matCellDef="let r">{{ r.accion }}</td>
+        </ng-container>
+        <ng-container matColumnDef="resultado">
+            <th mat-header-cell *matHeaderCellDef>Resultado</th>
+            <td mat-cell *matCellDef="let r">
+                <span class="estado" [class.error]="r.resultado === 'error'">{{ r.resultado === 'ok' ? 'Correcto' : 'Error ' + r.estado_http }}</span>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="ip">
+            <th mat-header-cell *matHeaderCellDef>IP</th>
+            <td mat-cell *matCellDef="let r" class="sub">{{ r.ip }}</td>
+        </ng-container>
+        <ng-container matColumnDef="detalle">
+            <th mat-header-cell *matHeaderCellDef>Datos</th>
+            <td mat-cell *matCellDef="let r">
+                <button mat-icon-button color="primary" *ngIf="r.detalle && r.detalle !== '{}'" (click)="abierto = abierto === r.id ? null : r.id"
+                    [matTooltip]="abierto === r.id ? 'Ocultar datos' : 'Ver datos enviados'">
+                    <mat-icon>{{ abierto === r.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+            </td>
+        </ng-container>
+        <ng-container matColumnDef="expandido">
+            <td mat-cell *matCellDef="let r" [attr.colspan]="columnas.length" class="celda-detalle">
+                <pre *ngIf="abierto === r.id">{{ r.metodo }} {{ r.ruta }}
+{{ detalle(r) }}</pre>
+            </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+        <tr mat-row *matRowDef="let r; columns: columnas"></tr>
+        <tr mat-row *matRowDef="let r; columns: ['expandido']" class="fila-detalle" [class.oculta]="abierto !== r.id"></tr>
+        <tr class="mat-mdc-no-data-row" *matNoDataRow><td class="mat-mdc-cell" [attr.colspan]="columnas.length">No hay registros con esos filtros.</td></tr>
+    </table>
+    <mat-paginator [length]="total" [pageIndex]="pagina - 1" [pageSize]="tamano" [pageSizeOptions]="[25, 50, 100, 200]"
+        showFirstLastButtons (page)="cambiarPagina($event)" aria-label="Páginas"></mat-paginator>
+</div>

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { SnackbarService } from './snackbar.service';
 import { GlobalCostants } from '../shared/global-constants';
-import { Grupo, abrirGestion, leerToken, puede } from '../shared/permisos';
+import { Grupo, abrirGestion, leerToken, puedeVer } from '../shared/permisos';
 
 /**
  * Protege las pantallas internas.
@@ -23,7 +23,7 @@ export class RouteGuardService {
       return false;
     }
     const grupo = route.data?.['grupo'] as Grupo | undefined;
-    if (!grupo || puede(grupo, datos.role ?? null)) return true;
+    if (!grupo || puedeVer(grupo, datos.role ?? null)) return true;
 
     this.snackbarService.openSnackBar(GlobalCostants.unauthorized, GlobalCostants.error);
     this.router.navigate(['/integracion/dashboard']);

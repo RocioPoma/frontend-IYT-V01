@@ -20,6 +20,7 @@ import { ManageDcategoriaFutbolComponent } from './manage-dcategoria-futbol/mana
 import { FullComponent } from '../layouts/full/full.component';
 import { ManajePaseJugadorComponent } from './manaje-pase-jugador/manaje-pase-jugador.component';
 import { ManageCampoDeJuegoComponent } from './manage-campo-de-juego/manage-campo-de-juego.component';
+import { ManageBitacoraComponent } from './manage-bitacora/manage-bitacora.component';
 
 
 
@@ -72,7 +73,7 @@ export const MaterialRoutes: Routes = [
         path: 'disciplina',
         component: ManageDisciplinaComponent,
         canActivate: [RouteGuardService],
-        data: { grupo: 'GESTION' }
+        data: { grupo: 'CATALOGOS' }
     },
     {
         path: 'arbitro',
@@ -84,7 +85,13 @@ export const MaterialRoutes: Routes = [
         path: 'categoria',
         component: ManageCategoriaComponent,
         canActivate: [RouteGuardService],
-        data: {}
+        data: { grupo: 'CATALOGOS' }
+    },
+    {
+        path: 'bitacora',
+        component: ManageBitacoraComponent,
+        canActivate: [RouteGuardService],
+        data: { grupo: 'ADMIN_SISTEMA' }
     },
     {
         path: 'sitio',

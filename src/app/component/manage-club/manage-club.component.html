@@ -1,6 +1,6 @@
 <app-encabezado titulo="Gestión clubs" icono="shield">
     <button mat-stroked-button color="primary" (click)="reportePDF()"><mat-icon>picture_as_pdf</mat-icon> Reporte PDF</button>
-    <button mat-flat-button color="primary" (click)="handleAddAction()"><mat-icon>add</mat-icon> Registrar club</button>
+    <button mat-flat-button color="primary" *ngIf="editable" (click)="handleAddAction()"><mat-icon>add</mat-icon> Registrar club</button>
 </app-encabezado>
 
 <mat-card class="barra-filtros">
@@ -22,7 +22,7 @@
         <ng-container matColumnDef="logo">
             <th mat-header-cell *matHeaderCellDef> Logo</th>
             <td mat-cell *matCellDef="let element">
-                <span class="foto-lista" (click)="handleEditAction(element)" matTooltip="Cambiar logo">
+                <span class="foto-lista" [class.sin-permiso]="!editable" (click)="editable && handleEditAction(element)" [matTooltip]="editable ? 'Cambiar logo' : ''">
                     <img *ngIf="element.logo; else sinLogo" [src]="imgURL + element.logo + '?ancho=128'" alt="">
                     <ng-template #sinLogo><span class="foto-marcador"><mat-icon>shield</mat-icon></span></ng-template>
                     <span class="foto-lista-cambiar"><mat-icon>photo_camera</mat-icon></span>

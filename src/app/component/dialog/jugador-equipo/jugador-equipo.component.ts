@@ -1,3 +1,5 @@
+import { puedeCarnets } from 'src/app/shared/permisos';
+import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { environment } from 'src/environments/environment';
 import { exportarCarnets } from 'src/app/shared/carnets-pdf';
 import { Component, EventEmitter, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -28,6 +30,11 @@ import { ConfirmationComponent } from '../confirmation/confirmation.component';
   styleUrls: ['./jugador-equipo.component.scss']
 })
 export class JugadorEquipoComponent implements OnInit {
+  /** Carnets: administrador, o presidente / comité técnico de la gestión del campeonato (los delegados no) */
+  get puedeCarnets(): boolean {
+    return puedeCarnets(this.dialogData?.data_categoria?.gestion);
+  }
+
   displayedColumnsCheck: string[] = ['nombre'];
   displayedColumns: string[] = ['numero', 'nombre', 'edad'];
   action: any = "Agregar";
@@ -190,70 +197,17 @@ export class JugadorEquipoComponent implements OnInit {
 
   //----------------- GENERAR REPORTE-NOMINA DE JUGADOR POR DISCIPLINA Y CLUB
   generatePDF() {
-    const doc = new jsPDF();
-
-    // Obtener los datos filtrados
-    const filteredData = this.dataEquipoJugador;
-
-    // Cargar la imagen del logo desde la carpeta de assets
-    const logoImg = new Image();
-    logoImg.src = '../../../assets/img/logo-iyt.png'; // Ruta de la imagen en tu proyecto
-
-    logoImg.onload = () => {
-
-      // Agregar el encabezado con el logo, usuario y fecha
-      doc.addImage(logoImg, 'PNG', 170, 3, 26, 23);// Ajusta la posición y tamaño según sea necesario
-      doc.setFontSize(12);
-      doc.text('NÓMINA ' + this.disciplina + ' CLUB ' + this.action, 50, 28);
-
-      const date = new Date().toLocaleString();
-      doc.setFontSize(10);
-      doc.text(`Generado por: ${this.userName}`, 15, 10);
-      doc.text(`Fecha: ${date}`, 15, 15);
-
-      // Función para agregar encabezado y pie de página en cada página
-      const addHeaderAndFooter = () => {
-
-        // Agregar numeración de página en el pie de página
-        const pageCount = doc.getNumberOfPages();
-        for (let i = 1; i <= pageCount; i++) {
-          doc.setPage(i);
-          doc.text(`Página ${i}`, 100, doc.internal.pageSize.getHeight() - 10);
-        }
-      };
-
-      // Agregar el encabezado antes de crear la tabla
-      addHeaderAndFooter();
-
-      // Definir las columnas para la tabla
-      const columns = ['Nº', 'CI', 'Nombre', 'Edad', 'Fecha de Nacimiento', 'Club', 'Firma      .'];
-
-      // Mapear los datos filtrados para agregar el índice de numeración
-      const rows = filteredData.map((item, index) => [
-        index + 1,
-        item.ci,
-        item.nombre + ' ' + item.ap_paterno + ' ' + item.ap_materno,
-        item.edad,
-        item.fecha_nac,
-        this.action //CLUB
-      ]);
-
-      // Agregar la tabla al PDF usando autoTable
-      autoTable(doc, {
-        head: [columns],
-        body: rows,
-        startY: 30, // Ajusta la posición de inicio de la tabla
-        theme: 'striped',
-        didDrawPage: (data) => {
-          // Volver a agregar el encabezado y pie de página en cada página nueva creada por autoTable
-          addHeaderAndFooter();
-        }
-      });
-
-      // Guardar el PDF
-      //doc.save('reporte.pdf');
-      doc.save('NÓMINA-' + this.disciplina + '-' + this.action + '.pdf')
-    };
+    const c = this.dialogData.data_categoria || {};
+    const filas = (this.dataEquipoJugador || []).map((j: any, i: number) => [
+      i + 1, j.ci, `${j.nombre} ${j.ap_paterno || ''} ${j.ap_materno || ''}`.trim(), j.edad, j.fecha_nac, '',
+    ]);
+    exportarPDF({
+      titulo: `NÓMINA ${this.disciplina} - CLUB ${this.action}`.toUpperCase(),
+      subtitulo: [c.numero_romano ? c.numero_romano + ' ' + (c.nombre_campeonato || '') : c.nombre_campeonato, c.gestion ? 'Gestión ' + c.gestion : ''].filter(Boolean).join(' · '),
+      columnas: ['Nº', 'CI', 'Nombre completo', 'Edad', 'Fecha de nacimiento', 'Firma'],
+      filas,
+      archivo: `nomina_${this.action}`.replace(/\s+/g, '_'),
+    });
   }
 
   //----------------- GENERAR CARNETS DE JUGADOR POR DISCIPLINA

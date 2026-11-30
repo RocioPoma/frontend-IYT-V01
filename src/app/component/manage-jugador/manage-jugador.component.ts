@@ -1,3 +1,4 @@
+import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { urlDocumentoPrivado } from 'src/app/shared/permisos';
 import { Component, OnInit, ChangeDetectionStrategy, ViewChild } from '@angular/core';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
@@ -175,118 +176,21 @@ export class ManageJugadorComponent implements OnInit {
 
 
   //-----------------REPORTE
-  /* generatePDF() {
-     // Crear una instancia de jsPDF
-     const doc = new jsPDF();
- 
-     // Obtener los datos filtrados
-     const filteredData = this.dataSource.filteredData;
- 
-     // Crear un objeto de imagen y cargar la imagen desde una URL
-     const logoImg = new Image();
-     logoImg.src = 'https://example.com/logo.png'; // URL de la imagen
- 
- 
-     doc.text('Reporte de Jugadores', 70, 20);
- 
-     // Definir las columnas y las filas para la tabla en el PDF
-     const columns = ['Nro', 'ci', 'nombre', 'ap_paterno', 'ap_materno', 'edad', 'NombreClub']; // Nombres de las columnas
- 
-     // Mapear los datos filtrados para agregar el índice de numeración
-     const rows = filteredData.map((item, index) => [
-       index + 1,       // Añadir el índice +1 para que la numeración comience en 1
-       item.ci,         // Documento de Identidad
-       item.nombre,     // Nombre
-       item.ap_paterno, // Apellido Paterno
-       item.ap_materno, // Apellido Materno
-       item.edad,       // Edad
-       item.NombreClub  // Club
-     ]);
- 
-     // Agregar la tabla al PDF usando autoTable
-     autoTable(doc, {
-       head: [columns],
-       body: rows,
-       startY: 30, // Ajusta la posición de inicio de la tabla
-       theme: 'striped'
-     });
- 
-     // Agregar el pie de página con el usuario y la fecha
-     const date = new Date().toLocaleString();
-     doc.setFontSize(10);
-     doc.text(`Generado por: ${this.userName}`, 10, doc.internal.pageSize.getHeight() - 10);
-     doc.text(`Fecha: ${date}`, 150, doc.internal.pageSize.getHeight() - 10);
- 
-     // Guardar el PDF
-     doc.save('reporte.pdf');
-   }*/
+
   //-------------FIN REPORTE
 
   generatePDF() {
-    const doc = new jsPDF();
-
-    // Obtener los datos filtrados
-    const filteredData = this.dataSource.filteredData;
-
-    // Cargar la imagen del logo desde la carpeta de assets
-    const logoImg = new Image();
-    logoImg.src = '../../../assets/img/logo-iyt.png'; // Ruta de la imagen en tu proyecto
-
-    logoImg.onload = () => {
-      
-      // Agregar el encabezado con el logo, usuario y fecha
-      doc.addImage(logoImg, 'PNG', 170, 4, 24, 21);// Ajusta la posición y tamaño según sea necesario
-      doc.setFontSize(12);
-      doc.text('REPORTE JUGADORES', 75, 25);
-
-      const date = new Date().toLocaleString();
-      doc.setFontSize(10);
-      doc.text(`Generado por: ${this.userName}`, 15, 15);
-      doc.text(`Fecha: ${date}`, 15, 20);
-
-      // Función para agregar encabezado y pie de página en cada página
-      const addHeaderAndFooter = () => {
-
-        // Agregar numeración de página en el pie de página
-        const pageCount = doc.getNumberOfPages();
-        for (let i = 1; i <= pageCount; i++) {
-          doc.setPage(i);
-          doc.text(`Página ${i}`, 100, doc.internal.pageSize.getHeight() - 10);
-        }
-      };
-
-      // Agregar el encabezado antes de crear la tabla
-      addHeaderAndFooter();
-
-      // Definir las columnas para la tabla
-      const columns = ['Nº', 'CI', 'Nombre', 'Apellido Paterno', 'Apellido Materno', 'Edad', 'Club'];
-
-      // Mapear los datos filtrados para agregar el índice de numeración
-      const rows = filteredData.map((item, index) => [
-        index + 1,
-        item.ci,
-        item.nombre,
-        item.ap_paterno,
-        item.ap_materno,
-        item.edad,
-        item.NombreClub
-      ]);
-
-      // Agregar la tabla al PDF usando autoTable
-      autoTable(doc, {
-        head: [columns],
-        body: rows,
-        startY: 30, // Ajusta la posición de inicio de la tabla
-        theme: 'striped',
-        didDrawPage: (data) => {
-          // Volver a agregar el encabezado y pie de página en cada página nueva creada por autoTable
-          addHeaderAndFooter();
-        }
-      });
-
-      // Guardar el PDF
-      doc.save('REPORTE JUGADORES IYT'+'.pdf');
-    };
+    const filas = (this.dataSource?.filteredData || []).map((j: any, i: number) => [
+      i + 1, j.ci, j.nombre, j.ap_paterno, j.ap_materno, j.edad, j.NombreClub,
+    ]);
+    const club = this.clubFiltro !== 'Todos' ? (this.dataClub || []).find((c: any) => String(c.id) === String(this.clubFiltro)) : null;
+    exportarPDF({
+      titulo: 'REPORTE DE JUGADORES',
+      subtitulo: club ? `Club ${club.nombre} - ${club.comunidad}` : 'Todos los clubs',
+      columnas: ['Nº', 'CI', 'Nombre', 'Apellido paterno', 'Apellido materno', 'Edad', 'Club'],
+      filas,
+      archivo: 'reporte_jugadores',
+    });
   }
 
 

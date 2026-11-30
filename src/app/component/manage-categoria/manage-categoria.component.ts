@@ -1,3 +1,4 @@
+import { puede } from 'src/app/shared/permisos';
 import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
@@ -17,7 +18,10 @@ import { ConfirmationComponent } from '../dialog/confirmation/confirmation.compo
   styleUrls: ['./manage-categoria.component.scss']
 })
 export class ManageCategoriaComponent implements OnInit {
-  displayedColumns: string[] = ['numero', 'nombre',  'acciones'];
+  /** Solo el administrador modifica categorías; el comité técnico y el presidente las consultan */
+  readonly editable = puede('CATALOGOS');
+
+  displayedColumns: string[] = puede('CATALOGOS') ? ['numero', 'nombre', 'acciones'] : ['numero', 'nombre'];
   dataSource: any; //almacena los tatos extraidos del backend
   responseMessage: any;
 

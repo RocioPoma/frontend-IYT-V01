@@ -17,11 +17,12 @@ const MENUITEMS: Menu[] = [
   { state: 'jugador', name: 'Gestión jugadores', icon: 'badge', role: '' },
   { state: 'pase', name: 'Pase jugador', icon: 'swap_horiz', role: 'EQUIPOS' },
   { state: 'reglamento', name: 'Reglamento', icon: 'file_present', role: '' },
-  { state: 'disciplina', name: 'Disciplinas', icon: 'sports_soccer', role: 'GESTION' },
+  { state: 'disciplina', name: 'Disciplinas', icon: 'sports_soccer', role: 'CATALOGOS' },
   { state: 'arbitro', name: 'Árbitros', icon: 'assignment_ind', role: 'GESTION' },
-  { state: 'categoria', name: 'Categorías', icon: 'engineering', role: 'GESTION' },
+  { state: 'categoria', name: 'Categorías', icon: 'engineering', role: 'CATALOGOS' },
   { state: 'sitio', name: 'Campos de juego', icon: 'location_on', role: '' },
   { state: 'auspiciador', name: 'Auspiciadores', icon: 'card_giftcard', role: 'AUSPICIO' },
+  { state: 'bitacora', name: 'Bitácora', icon: 'history', role: 'ADMIN_SISTEMA' },
 ];
 
 @Injectable()

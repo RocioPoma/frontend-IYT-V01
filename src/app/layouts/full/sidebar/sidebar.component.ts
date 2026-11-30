@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MediaMatcher } from '@angular/cdk/layout';
-import { Grupo, leerToken, puede } from 'src/app/shared/permisos';
+import { Grupo, leerToken, puede, puedeVer } from 'src/app/shared/permisos';
 import { MenuItems } from 'src/app/shared/menu-items';
 import { CampeonatoItems } from 'src/app/shared/campeonato-items';
 import { CampeonatoService } from 'src/app/servicios/campeonato.service';
@@ -41,7 +41,7 @@ export class AppSidebarComponent implements OnDestroy {
 
   /** Muestra la opción si el usuario tiene el permiso del grupo indicado en el menú. */
   visible(item: { role: string }): boolean {
-    return !item.role || puede(item.role as Grupo, this.tokenPayload.role);
+    return !item.role || puedeVer(item.role, this.tokenPayload.role);
   }
 
   ngOnDestroy(): void {

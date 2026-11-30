@@ -19,9 +19,10 @@
             </mat-form-field>
             <div class="lista">
                 <label class="fila-jugador" *ngFor="let element of filtrados()" [class.marcado]="comprobarSiExiste(element.ci)">
-                    <mat-checkbox [checked]="comprobarSiExiste(element.ci)" (change)="add_or_delete($event.checked,element.ci)"></mat-checkbox>
-                    <span class="nombre-jugador">{{element.nombre}} {{element.ap_paterno}} {{element.ap_materno}}</span>
-                    <span class="ci" *ngIf="element.ci">CI {{element.ci}}</span>
+                    <mat-checkbox [checked]="comprobarSiExiste(element.ci)" [disabled]="role === 'user'" (change)="add_or_delete($event.checked,element.ci)"></mat-checkbox>
+                    <span class="nombre-jugador">{{element.nombre}} {{element.ap_paterno}} {{element.ap_materno}}
+                        <small class="ci" *ngIf="element.ci">CI {{element.ci}}</small></span>
+                    <span class="edad" *ngIf="element.edad !== null && element.edad !== undefined">{{element.edad}} años</span>
                 </label>
                 <p class="vacio" *ngIf="!filtrados().length">No hay jugadores para mostrar.</p>
             </div>
@@ -34,7 +35,7 @@
                     <button mat-stroked-button color="primary" (click)="generatePDF()" matTooltip="Nómina de jugadores en PDF">
                         <mat-icon>picture_as_pdf</mat-icon> Nómina
                     </button>
-                    <button mat-stroked-button color="primary" *ngIf="role !== 'user'" (click)="generateCarnetsPDF()" matTooltip="Carnets de los jugadores">
+                    <button mat-stroked-button color="primary" *ngIf="puedeCarnets" (click)="generateCarnetsPDF()" matTooltip="Carnets de los jugadores">
                         <mat-icon>badge</mat-icon> Carnets
                     </button>
                 </div>
@@ -52,6 +53,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="center">
-    <button mat-raised-button color="primary" type="submit" (click)="handleSubmit()">Guardar</button>
+    <button mat-raised-button color="primary" type="submit" *ngIf="role !== 'user'" (click)="handleSubmit()">Guardar</button>
     <button mat-raised-button mat-dialog-close>Cerrar</button>
 </mat-dialog-actions>

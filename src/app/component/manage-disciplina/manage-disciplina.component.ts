@@ -1,3 +1,4 @@
+import { puede } from 'src/app/shared/permisos';
 import { imagenDeporte } from 'src/app/shared/deportes';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { DisciplinaService } from 'src/app/servicios/disciplina.service';
@@ -12,6 +13,9 @@ import { GlobalCostants } from 'src/app/shared/global-constants';
   styleUrls: ['./manage-disciplina.component.scss']
 })
 export class ManageDisciplinaComponent implements OnInit {
+  /** Solo el administrador activa o desactiva disciplinas */
+  readonly editable = puede('CATALOGOS');
+
 
   datosDisciplina: any = [];
   responseMessage: any;

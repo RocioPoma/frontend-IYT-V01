@@ -73,7 +73,7 @@
           </button>
           <button mat-icon-button color="warn" matTooltip="Anular" *ngIf="s.estado !== 'aprobado'" (click)="anular(s)"><mat-icon>block</mat-icon></button>
         </ng-container>
-        <ng-container *ngIf="modo === 'comite'">
+        <ng-container *ngIf="modo === 'comite' && puedeRevisar">
           <button mat-flat-button color="primary" (click)="revisar(s)"><mat-icon>fact_check</mat-icon> Revisar</button>
           <button mat-stroked-button color="primary" (click)="aceptar(s)"><mat-icon>check</mat-icon> Aceptar</button>
           <button mat-stroked-button color="primary" (click)="observar(s)"><mat-icon>feedback</mat-icon> Observar</button>

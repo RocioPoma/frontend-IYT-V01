@@ -1,3 +1,4 @@
+import { puede } from 'src/app/shared/permisos';
 import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
@@ -17,7 +18,10 @@ import { ConfirmationComponent } from '../dialog/confirmation/confirmation.compo
   styleUrls: ['./manage-arbitro.component.scss']
 })
 export class ManageArbitroComponent implements OnInit {
-  displayedColumns: string[] = ['numero', 'nombre', 'ap_paterno', 'ap_materno', 'telefono', 'funcion', 'acciones']; 
+  /** Modificar este módulo (el presidente solo consulta y genera reportes) */
+  readonly editable = puede('GESTION');
+
+  displayedColumns: string[] = ['numero', 'nombre', 'ap_paterno', 'ap_materno', 'telefono', 'funcion', ...(puede('GESTION') ? ['acciones'] : [])]; 
   dataSource: any;
   responseMessage: any;
 

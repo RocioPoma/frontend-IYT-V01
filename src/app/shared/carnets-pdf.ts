@@ -2,6 +2,7 @@
 // número en romanos, comunidad anfitriona, gestión y categoría; el logo es el del club anfitrión
 // (o el de la integración si no tiene) y la foto es la del jugador registrada en el sistema.
 import { jsPDF } from 'jspdf';
+import { guardarReporte } from './reporte-pdf';
 
 export interface DatosCarnets {
   jugadores: { nombre: string; ap_paterno: string; ap_materno: string; foto?: string | null }[];
@@ -131,5 +132,5 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
     });
   });
 
-  doc.save(d.archivo);
+  guardarReporte(doc, `Carnets ${d.categoria} - ${d.club}`, d.archivo);
 }

@@ -45,7 +45,7 @@
                                 </button>
                             </ng-container>
 
-                            <button [disabled]="(element.id_club !== id_club) && (role === 'user')" mat-icon-button color="primary" matTooltip="Jugadores del equipo"
+                            <button [disabled]="esDelegado && element.id_club !== id_club" mat-icon-button color="primary" matTooltip="Jugadores del equipo"
                                 (click)="handleAddJugador(element)">
                                 <mat-icon>group_add</mat-icon>
                             </button>

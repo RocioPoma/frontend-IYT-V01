@@ -1,3 +1,4 @@
+import { puede } from '../shared/permisos';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ESTADOS, SolicitudesService, SolicitudJugador } from './solicitudes.service';
@@ -27,6 +28,9 @@ const CAMPOS: [keyof SolicitudJugador, string][] = [
   styleUrls: ['./solicitudes.scss'],
 })
 export class SolicitudesJugadorComponent implements OnInit {
+  /** Aceptar u observar: comité técnico / administrador (el presidente solo consulta) */
+  readonly puedeRevisar = puede('GESTION');
+
   @Input() modo: 'delegado' | 'comite' = 'delegado';
   @Output() cambio = new EventEmitter<number>();
 

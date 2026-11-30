@@ -1,6 +1,6 @@
 <app-encabezado titulo="Gestión árbitros" icono="sports">
     <button mat-stroked-button color="primary" (click)="reportePDF()"><mat-icon>picture_as_pdf</mat-icon> Reporte PDF</button>
-    <button mat-flat-button color="primary" (click)="handleAddAction()"><mat-icon>add</mat-icon> Registrar árbitro</button>
+    <button mat-flat-button color="primary" *ngIf="editable" (click)="handleAddAction()"><mat-icon>add</mat-icon> Registrar árbitro</button>
 </app-encabezado>
 
 <mat-card class="barra-filtros">

@@ -1,10 +1,10 @@
-<app-encabezado [titulo]="esComite ? 'Gestión de delegados' : 'Gestión usuarios'" icono="manage_accounts">
+<app-encabezado [titulo]="esComite || esPresidente ? 'Gestión de delegados' : 'Gestión usuarios'" icono="manage_accounts">
     <button mat-stroked-button color="primary" (click)="reportePDF()"><mat-icon>picture_as_pdf</mat-icon> Reporte PDF</button>
-    <button mat-flat-button color="primary" (click)="handleAddAction()"><mat-icon>person_add</mat-icon> {{ esComite ? 'Registrar delegado' : 'Registrar usuario' }}</button>
+    <button mat-flat-button color="primary" *ngIf="!esPresidente" (click)="handleAddAction()"><mat-icon>person_add</mat-icon> {{ esComite ? 'Registrar delegado' : 'Registrar usuario' }}</button>
 </app-encabezado>
 
 <mat-card class="barra-filtros">
-    <mat-form-field appearance="outline" class="filtro-select" subscriptSizing="dynamic" *ngIf="!esComite">
+    <mat-form-field appearance="outline" class="filtro-select" subscriptSizing="dynamic" *ngIf="!esComite && !esPresidente">
         <mat-label>Filtrar por rol</mat-label>
         <mat-select [value]="rolFiltro" (selectionChange)="filtrarRol($event.value)">
             <mat-option value="">Todos los roles</mat-option>

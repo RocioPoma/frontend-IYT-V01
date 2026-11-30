@@ -22,7 +22,43 @@ export const GRUPOS = {
   NOTICIAS: ['admin', 'comite_tecnico', 'presidente'] as Rol[],
   AUSPICIO: ['admin', 'comite_tecnico', 'presidente'] as Rol[],
   NORMAS: ['admin', 'presidente'] as Rol[],
+  // Disciplinas y categorías: solo el administrador las modifica
+  CATALOGOS: ['admin'] as Rol[],
+  // Bitácora y opciones exclusivas del administrador
+  ADMIN_SISTEMA: ['admin'] as Rol[],
 };
+
+/**
+ * Quién puede ENTRAR a un módulo para consultarlo, además de quien lo modifica:
+ * el presidente ve todos los módulos del comité técnico (sin modificar) y genera reportes;
+ * el comité técnico consulta disciplinas y categorías.
+ */
+const VER_ADEMAS: Partial<Record<string, Rol[]>> = {
+  GESTION: ['presidente'],
+  PARTIDOS: ['presidente'],
+  EQUIPOS: ['presidente'],
+  USUARIOS: ['presidente'],
+  CATALOGOS: ['comite_tecnico', 'presidente'],
+};
+
+/** ¿Puede ver el módulo (aunque sea solo para consulta)? */
+export function puedeVer(grupo: string, rol: string | null = rolActual()): boolean {
+  if (!rol) return false;
+  const r = rol === 'user' ? 'delegado' : rol;
+  return ((GRUPOS as any)[grupo] as string[] | undefined)?.includes(r) || !!VER_ADEMAS[grupo]?.includes(r as Rol);
+}
+
+/**
+ * Carnets: el administrador, y el presidente o el comité técnico de la gestión del campeonato.
+ * Los delegados no generan carnets.
+ */
+export function puedeCarnets(gestion: number | string | null | undefined): boolean {
+  const t = leerToken();
+  if (!t) return false;
+  if (t.role === 'admin') return true;
+  if (t.role !== 'presidente' && t.role !== 'comite_tecnico') return false;
+  return !!t.gestion && gestion !== null && gestion !== undefined && gestion !== '' && Number(t.gestion) === Number(gestion);
+}
 export type Grupo = keyof typeof GRUPOS;
 
 export interface DatosToken {

@@ -42,6 +42,7 @@ import { HechosPartidoComponent } from './dialog/hechos-partido/hechos-partido.c
 import { ManajePaseJugadorComponent } from './manaje-pase-jugador/manaje-pase-jugador.component';
 import { PasejugadorComponent } from './dialog/pasejugador/pasejugador.component';
 import { ManageCampoDeJuegoComponent } from './manage-campo-de-juego/manage-campo-de-juego.component';
+import { ManageBitacoraComponent } from './manage-bitacora/manage-bitacora.component';
 import { AuspiciadorComponent } from './dialog/auspiciador/auspiciador.component';
 
 @NgModule({
@@ -90,6 +91,7 @@ import { AuspiciadorComponent } from './dialog/auspiciador/auspiciador.component
     ManajePaseJugadorComponent,
     PasejugadorComponent,
     ManageCampoDeJuegoComponent,
+    ManageBitacoraComponent,
     AuspiciadorComponent    
   ]
 })

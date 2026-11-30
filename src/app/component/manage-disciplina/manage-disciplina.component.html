@@ -1,4 +1,4 @@
-<app-encabezado titulo="Disciplinas" icono="sports_soccer" subtitulo="Active o desactive las disciplinas que se juegan en los campeonatos."></app-encabezado>
+<app-encabezado titulo="Disciplinas" icono="sports_soccer" [subtitulo]="editable ? 'Active o desactive las disciplinas que se juegan en los campeonatos.' : 'Disciplinas de los campeonatos (solo consulta).'"></app-encabezado>
 
 <div class="grilla-disciplinas">
     <mat-card *ngFor="let element of datosDisciplina" class="disciplina" [class.inactiva]="element.estado !== 'true' && element.estado !== true">
@@ -9,7 +9,7 @@
                 <h3>{{element.nombre}}</h3>
                 <p>"Siempre puedes ser mejor"</p>
             </div>
-            <mat-slide-toggle (change)="element.estado = $event.checked ? 'true' : 'false'; onChange($event.checked, element.id)"
+            <mat-slide-toggle *ngIf="editable" (change)="element.estado = $event.checked ? 'true' : 'false'; onChange($event.checked, element.id)"
                 matTooltip="Activar o desactivar disciplina" [checked]="element.estado === 'true' || element.estado === true">
             </mat-slide-toggle>
         </div>

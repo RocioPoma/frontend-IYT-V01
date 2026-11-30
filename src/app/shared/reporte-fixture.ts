@@ -1,7 +1,7 @@
 // Reporte PDF del fixture: logo de la integración en el encabezado y, en cada partido, logo y nombre de los clubs.
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { dibujarEncabezado, dibujarPies } from './reporte-pdf';
+import { dibujarEncabezado, guardarReporte } from './reporte-pdf';
 
 export interface PartidoReporte {
   equipo1: string;
@@ -144,6 +144,5 @@ export async function exportarFixturePDF(o: {
     dibujarEncabezado(doc, o.titulo, o.subtitulo);
     doc.text('Todavía no se generó el fixture.', anchoPag / 2, 50, { align: 'center' });
   }
-  dibujarPies(doc);
-  doc.save(`${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  guardarReporte(doc, o.titulo, `${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`);
 }

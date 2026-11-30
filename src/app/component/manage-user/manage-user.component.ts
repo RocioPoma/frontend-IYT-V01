@@ -24,7 +24,9 @@ export class ManageUserComponent implements OnInit {
   nombreRol = nombreRol;
   /** El comité técnico solo gestiona delegados (crear, editar, activar); no elimina */
   esComite = leerToken()?.role === 'comite_tecnico';
-  displayedColumns: string[] = ['nombre', 'email', 'celular','rol','NombreClub', 'acciones'];
+  /** El presidente ve los delegados pero no los modifica */
+  esPresidente = leerToken()?.role === 'presidente';
+  displayedColumns: string[] = ['nombre', 'email', 'celular', 'rol', 'NombreClub', ...(leerToken()?.role === 'presidente' ? [] : ['acciones'])];
   dataSource: any;
   responseMessage: any;
   todos: any[] = [];

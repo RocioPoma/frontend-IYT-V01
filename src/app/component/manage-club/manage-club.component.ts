@@ -1,3 +1,4 @@
+import { puede } from 'src/app/shared/permisos';
 import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { environment } from 'src/environments/environment';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
@@ -20,7 +21,10 @@ import { ConfirmationComponent } from '../dialog/confirmation/confirmation.compo
   styleUrls: ['./manage-club.component.scss']
 })
 export class ManageClubComponent implements OnInit {
-  displayedColumns: string[] = ['numero', 'logo', 'nombre', 'comunidad', 'edit'];
+  /** Modificar este módulo (el presidente solo consulta y genera reportes) */
+  readonly editable = puede('GESTION');
+
+  displayedColumns: string[] = ['numero', 'logo', 'nombre', 'comunidad', ...(puede('GESTION') ? ['edit'] : [])];
   imgURL = environment.apiUrl + '/uploads/img/';
   dataSource: any;
   responseMessage: any;

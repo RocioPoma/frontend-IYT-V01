@@ -1,7 +1,8 @@
 // Reportes PDF con el mismo formato para todos los módulos (RF02.7, RF03.6, RF07.6, RF08.6, RF09.6, RF10.5, RF11.6...).
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { leerToken } from './permisos';
+import { leerToken, nombreRol } from './permisos';
+import { environment } from 'src/environments/environment';
 
 /** Logo de la integración precargado para el encabezado de todos los reportes. */
 const LOGO = typeof Image !== 'undefined' ? new Image() : null;
@@ -55,18 +56,39 @@ export function dibujarEncabezado(doc: jsPDF, titulo: string, subtitulo?: string
 export function dibujarPies(doc: jsPDF): void {
   const ancho = doc.internal.pageSize.getWidth();
   const alto = doc.internal.pageSize.getHeight();
-  const usuario = leerToken()?.nombre || '';
-  const fecha = new Date().toLocaleString('es-BO');
+  const t = leerToken();
+  const usuario = t?.nombre ? `${t.nombre}${t.role ? ' (' + nombreRol(t.role) + ')' : ''}` : 'Usuario sin sesión';
+  const ahora = new Date();
+  const fecha = ahora.toLocaleDateString('es-BO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const hora = ahora.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   const total = doc.getNumberOfPages();
   for (let i = 1; i <= total; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(90, 90, 90);
-    doc.text(`Generado: ${fecha}${usuario ? '  ·  Usuario: ' + usuario : ''}`, 12, alto - 8);
+    doc.text(`Generado el ${fecha} a las ${hora} por ${usuario}`, 12, alto - 8);
     doc.text(`Página ${i} de ${total}`, ancho - 12, alto - 8, { align: 'right' });
   }
   doc.setTextColor(0, 0, 0);
+}
+
+/** Avisa al servidor que se generó un reporte, para que quede en la bitácora (no bloquea la descarga). */
+export function registrarReporte(nombre: string): void {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+  fetch(`${environment.apiUrl}/bitacora/reporte`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ reporte: nombre.slice(0, 120) }),
+  }).catch(() => {});
+}
+
+/** Termina cualquier reporte: fecha, hora y usuario al pie de cada página, registro en la bitácora y descarga. */
+export function guardarReporte(doc: jsPDF, nombre: string, archivo: string): void {
+  dibujarPies(doc);
+  registrarReporte(nombre);
+  doc.save(archivo);
 }
 
 export interface OpcionesReporte {
@@ -92,6 +114,5 @@ export function exportarPDF(o: OpcionesReporte): void {
     didDrawPage: () => dibujarEncabezado(doc, o.titulo, o.subtitulo),
   });
 
-  dibujarPies(doc);
-  doc.save(`${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  guardarReporte(doc, o.titulo, `${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`);
 }
