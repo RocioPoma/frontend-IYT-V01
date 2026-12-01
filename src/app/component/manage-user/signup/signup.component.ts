@@ -46,6 +46,8 @@ export class SignupComponent implements OnInit {
   ngOnInit(): void {
     this.userForm = this.formBuilder.group({
       name: [null, [Validators.required, Validators.pattern(GlobalCostants.nameRegex)]],
+      primer_apellido: [null, [Validators.required, Validators.minLength(2), Validators.pattern(GlobalCostants.apellidoRegex)]],
+      segundo_apellido: [null, [Validators.minLength(2), Validators.pattern(GlobalCostants.apellidoRegex)]],
       email: [null, [Validators.required, Validators.pattern(GlobalCostants.emailRegex)]],
       contactNumber: [null, [Validators.required, Validators.pattern(GlobalCostants.contactNumberRegex)]],
       password: [null, [Validators.required, Validators.minLength(6)]],
@@ -104,6 +106,8 @@ export class SignupComponent implements OnInit {
     var formData = this.userForm.value;
     var data = {
       name: formData.name,
+      primer_apellido: formData.primer_apellido,
+      segundo_apellido: formData.segundo_apellido || null,
       email: formData.email,
       contactNumber: formData.contactNumber,
       password: formData.password,
@@ -133,6 +137,8 @@ export class SignupComponent implements OnInit {
     var data = {
       id: this.dialogData.data.id,
       name: formData.name,
+      primer_apellido: formData.primer_apellido,
+      segundo_apellido: formData.segundo_apellido || null,
       email: formData.email,
       contactNumber: formData.contactNumber,
       password: formData.password,

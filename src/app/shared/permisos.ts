@@ -68,6 +68,8 @@ export interface DatosToken {
   role?: string;
   id_club?: number;
   gestion?: number | null;
+  /** Usuario antiguo sin primer apellido: se le pide completarlo al ingresar */
+  perfil_incompleto?: boolean;
   exp?: number;
 }
 

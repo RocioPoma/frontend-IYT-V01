@@ -63,7 +63,10 @@ export class ManageUserComponent implements OnInit {
   tableData() {
     this.userService.getUsers().subscribe((response: any) => {
       this.ngxService.stop();
-      this.todos = response || [];
+      this.todos = (response || []).map((u: any) => ({
+        ...u,
+        nombre_completo: [u.name, u.primer_apellido, u.segundo_apellido].filter((x: any) => x && String(x).trim()).join(' '),
+      }));
       this.aplicarFiltros();
     }, (error: any) => {
       this.ngxService.stop();
@@ -216,7 +219,7 @@ export class ManageUserComponent implements OnInit {
     exportarPDF({
       titulo: 'Reporte de usuarios',
       columnas: ['N°', 'Nombre', 'Correo', 'Teléfono', 'Rol', 'Club', 'Estado'],
-      filas: datos.map((f: any, i: number) => [i + 1, f.name, f.email, f.contactNumber, nombreRol(f.role), f.NombreClub, f.status === 'true' ? 'Activo' : 'Pendiente/Inactivo']),
+      filas: datos.map((f: any, i: number) => [i + 1, f.nombre_completo || f.name, f.email, f.contactNumber, nombreRol(f.role), f.NombreClub, f.status === 'true' ? 'Activo' : 'Pendiente/Inactivo']),
       archivo: 'usuarios',
     });
   }

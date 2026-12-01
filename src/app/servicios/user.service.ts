@@ -90,4 +90,12 @@ export class UserService {
   resetPassword(data: { token: string; password: string }) {
     return this.httpClient.post<{ message: string }>(this.url + "/user/resetPassword", data);
   }
+
+  //----------------------MI PERFIL: completar nombre y apellidos ---------
+  perfil() {
+    return this.httpClient.get<any>(this.url + "/user/perfil");
+  }
+  completarPerfil(data: { name: string; primer_apellido: string; segundo_apellido?: string | null }) {
+    return this.httpClient.patch<{ message: string; token: string }>(this.url + "/user/completarPerfil", data);
+  }
 }

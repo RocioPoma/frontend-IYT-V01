@@ -10,6 +10,7 @@ export class GlobalCostants {
     
     //Restricciones
     public static nameRegex: string = "[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 .'-]*";
+    public static apellidoRegex: string = "[A-Za-zÁÉÍÓÚÜÑáéíóúüñ '-]*";
 
     public static emailRegex: string = "[A-Za-z0-9._%-]+@[A-Za-z0-9._%-]+\\.[a-z]{2,3}";
 

@@ -11,14 +11,30 @@
         <div fxFlex fxLayout="column">
             <div fxLayout="row wrap">
                 <mat-form-field appearance="fill" fxFlex>
-                    <mat-label>Nombre</mat-label>
+                    <mat-label>Nombre(s)</mat-label>
                     <input matInput formControlName="name" required>
                     <mat-error *ngIf="userForm.controls.name.touched && userForm.controls.name.invalid">
                         <span *ngIf="userForm.controls.name.errors.required">Este campo es obligatorio.</span>
                         <span *ngIf="userForm.controls.name.errors.pattern">Este campo no es válido.</span>
                     </mat-error>
                 </mat-form-field>
-
+            </div>
+            <div fxLayout="row wrap">
+                <mat-form-field appearance="fill" fxFlex>
+                    <mat-label>Primer apellido</mat-label>
+                    <input matInput formControlName="primer_apellido" required>
+                    <mat-error *ngIf="userForm.controls.primer_apellido.touched && userForm.controls.primer_apellido.invalid">
+                        <span *ngIf="userForm.controls.primer_apellido.errors.required">Este campo es obligatorio.</span>
+                        <span *ngIf="userForm.controls.primer_apellido.errors.pattern || userForm.controls.primer_apellido.errors.minlength">Este campo no es válido.</span>
+                    </mat-error>
+                </mat-form-field>
+                <mat-form-field appearance="fill" fxFlex>
+                    <mat-label>Segundo apellido (opcional)</mat-label>
+                    <input matInput formControlName="segundo_apellido">
+                    <mat-error *ngIf="userForm.controls.segundo_apellido.touched && userForm.controls.segundo_apellido.invalid">Este campo no es válido.</mat-error>
+                </mat-form-field>
+            </div>
+            <div fxLayout="row wrap">
                 <mat-form-field appearance="fill" fxFlex>
                     <mat-label>Email</mat-label>
                     <input matInput formControlName="email" required>

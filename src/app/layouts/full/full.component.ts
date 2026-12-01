@@ -5,6 +5,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CampeonatoService } from 'src/app/servicios/campeonato.service';
 import { UserService } from 'src/app/servicios/user.service';
 import { jwtDecode } from 'jwt-decode';
+import { MatDialog } from '@angular/material/dialog';
+import { CompletarPerfilComponent } from 'src/app/component/manage-user/completar-perfil/completar-perfil.component';
 
 
 /** @title Responsive sidenav */
@@ -30,6 +32,7 @@ export class FullComponent implements OnDestroy, AfterViewInit {
     private router: Router,
     private activeR: ActivatedRoute,
     private userService: UserService,
+    private dialog: MatDialog,
     media: MediaMatcher
   ) {
     this.mobileQuery = media.matchMedia('(min-width: 768px)');
@@ -47,7 +50,11 @@ export class FullComponent implements OnDestroy, AfterViewInit {
       const decodedToken: any = jwtDecode(token);
       this.usuario = decodedToken?.nombre || 'Usuario desconocido';
       
-      console.log('Nombre del usuario logueado:', this.usuario);
+      // Usuario antiguo sin primer apellido: se le pide completarlo antes de continuar
+      if (leerToken()?.perfil_incompleto) {
+        this.dialog.open(CompletarPerfilComponent, { width: '480px', disableClose: true })
+          .afterClosed().subscribe(() => { this.usuario = leerToken()?.nombre || this.usuario; });
+      }
     } else {
       console.log('No hay token en localStorage');
     }

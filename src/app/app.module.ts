@@ -16,6 +16,7 @@ import { AppHeaderComponent } from './layouts/full/header/header.component';
 import { AppSidebarComponent } from './layouts/full/sidebar/sidebar.component';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { SignupComponent } from './component/manage-user/signup/signup.component';
+import { CompletarPerfilComponent } from './component/manage-user/completar-perfil/completar-perfil.component';
 import { NgxUiLoaderModule, NgxUiLoaderConfig, SPINNER, PB_DIRECTION } from "ngx-ui-loader";
 import { ForgotPasswordComponent } from './component/manage-user/forgot-password/forgot-password.component';
 import { LoginComponent } from './component/manage-user/login/login.component';
@@ -43,6 +44,7 @@ const ngxUiLoaderConfig: NgxUiLoaderConfig = {
     AppHeaderComponent,
     AppSidebarComponent,
     SignupComponent,
+    CompletarPerfilComponent,
     ForgotPasswordComponent,
     LoginComponent,
     RestablecerComponent
