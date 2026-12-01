@@ -50,11 +50,7 @@ export class FullComponent implements OnDestroy, AfterViewInit {
       const decodedToken: any = jwtDecode(token);
       this.usuario = decodedToken?.nombre || 'Usuario desconocido';
       
-      // Usuario antiguo sin primer apellido: se le pide completarlo antes de continuar
-      if (leerToken()?.perfil_incompleto) {
-        this.dialog.open(CompletarPerfilComponent, { width: '480px', disableClose: true })
-          .afterClosed().subscribe(() => { this.usuario = leerToken()?.nombre || this.usuario; });
-      }
+      this.revisarApellidos();
     } else {
       console.log('No hay token en localStorage');
     }
@@ -68,6 +64,25 @@ export class FullComponent implements OnDestroy, AfterViewInit {
     })*/
 
   }
+  /**
+   * Cada vez que se entra al sistema (o se recarga la página) se consulta el perfil:
+   * si la base ya tiene los apellidos y el usuario no registró el primero, se le pide completarlo.
+   */
+  private revisarApellidos() {
+    const abrir = () => {
+      if (this.dialog.openDialogs.some((d) => d.componentInstance instanceof CompletarPerfilComponent)) return;
+      this.dialog.open(CompletarPerfilComponent, { width: '480px', disableClose: true })
+        .afterClosed().subscribe(() => { this.usuario = leerToken()?.nombre || this.usuario; });
+    };
+    if (leerToken()?.perfil_incompleto) { abrir(); return; }
+    this.userService.perfil().subscribe({
+      next: (p: any) => {
+        if (p && 'primer_apellido' in p && !String(p.primer_apellido || '').trim()) abrir();
+      },
+      error: () => { },
+    });
+  }
+
   ngOnDestroy(): void {
     this.mobileQuery.removeListener(this._mobileQueryListener);
   }
