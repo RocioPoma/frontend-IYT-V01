@@ -19,7 +19,7 @@
                 </mat-form-field>
                 <mat-form-field appearance="fill" fxFlex>
                     <mat-label>Nombre</mat-label>
-                    <input matInput formControlName="nombre" required>
+                    <input matInput class="mayus" formControlName="nombre" required>
                     <mat-error *ngIf="arbitroForm.controls.nombre.touched && arbitroForm.controls.nombre.invalid">
                         <span *ngIf="arbitroForm.controls.nombre.errors.required">Este campo es obligatorio.</span>
                         <span *ngIf="arbitroForm.controls.nombre.errors.pattern">Este campo es invalido.</span>
@@ -30,7 +30,7 @@
             <div fxLayout="row wrap">
                 <mat-form-field appearance="fill" fxFlex>
                     <mat-label>Ap Paterno</mat-label>
-                    <input matInput formControlName="ap_paterno" required>
+                    <input matInput class="mayus" formControlName="ap_paterno" required>
                     <mat-error
                         *ngIf="arbitroForm.controls.ap_paterno.touched && arbitroForm.controls.ap_paterno.invalid">
                         <span *ngIf="arbitroForm.controls.ap_paterno.errors.required">Este campo es obligatorio.</span>
@@ -39,7 +39,7 @@
                 </mat-form-field>
                 <mat-form-field appearance="fill" fxFlex>
                     <mat-label>Ap Materno</mat-label>
-                    <input matInput formControlName="ap_materno" required>
+                    <input matInput class="mayus" formControlName="ap_materno" required>
                     <mat-error
                         *ngIf="arbitroForm.controls.ap_materno.touched && arbitroForm.controls.ap_materno.invalid">
                         <span *ngIf="arbitroForm.controls.ap_materno.errors.required">Este campo es obligatorio.</span>

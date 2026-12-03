@@ -22,17 +22,17 @@ import { leerToken } from '../../../shared/permisos';
       <form [formGroup]="form" (ngSubmit)="guardar()">
         <mat-form-field appearance="fill" class="campo">
           <mat-label>Nombre(s)</mat-label>
-          <input matInput formControlName="name" required>
+          <input matInput class="mayus" formControlName="name" required>
           <mat-error>Ingrese su nombre.</mat-error>
         </mat-form-field>
         <mat-form-field appearance="fill" class="campo">
           <mat-label>Primer apellido</mat-label>
-          <input matInput formControlName="primer_apellido" required cdkFocusInitial>
+          <input matInput class="mayus" formControlName="primer_apellido" required cdkFocusInitial>
           <mat-error>El primer apellido es obligatorio y solo admite letras.</mat-error>
         </mat-form-field>
         <mat-form-field appearance="fill" class="campo">
           <mat-label>Segundo apellido</mat-label>
-          <input matInput formControlName="segundo_apellido">
+          <input matInput class="mayus" formControlName="segundo_apellido">
           <mat-error>Solo se admiten letras.</mat-error>
         </mat-form-field>
       </form>

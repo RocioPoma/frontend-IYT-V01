@@ -103,3 +103,6 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .float-right { float: right; margin-left: 8px; }
 .mat-mdc-card:has(> .float-right)::after,
 .mat-mdc-card:has(> div > .float-right)::after { content: ''; display: block; clear: both; }
+
+/* Nombres y apellidos de personas: se escriben y se guardan en MAYÚSCULAS */
+input.mayus { text-transform: uppercase; }

@@ -55,18 +55,18 @@ type Vista = 'pdf' | 'imagen' | 'otro' | 'ninguno';
             </mat-form-field>
             <mat-form-field appearance="outline" class="ancho">
               <mat-label>Nombre</mat-label>
-              <input matInput formControlName="nombre" />
+              <input matInput class="mayus" formControlName="nombre" />
               <mat-hint *ngIf="antes('nombre') as a">Lista oficial: {{ a }}</mat-hint>
               <mat-error>El nombre es obligatorio</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Apellido paterno</mat-label>
-              <input matInput formControlName="ap_paterno" />
+              <input matInput class="mayus" formControlName="ap_paterno" />
               <mat-hint *ngIf="antes('ap_paterno') as a">Lista oficial: {{ a }}</mat-hint>
             </mat-form-field>
             <mat-form-field appearance="outline">
               <mat-label>Apellido materno</mat-label>
-              <input matInput formControlName="ap_materno" />
+              <input matInput class="mayus" formControlName="ap_materno" />
               <mat-hint *ngIf="antes('ap_materno') as a">Lista oficial: {{ a }}</mat-hint>
             </mat-form-field>
             <mat-form-field appearance="outline">
