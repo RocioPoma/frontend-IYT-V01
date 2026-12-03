@@ -33,6 +33,22 @@
                 <td mat-cell *matCellDef="let element"> {{element.gestion}} </td>
             </ng-container>
 
+            <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="estado">Estado</th>
+                <td mat-cell *matCellDef="let element">
+                    <mat-form-field appearance="outline" class="estado-camp" subscriptSizing="dynamic"
+                        *ngIf="role !== 'user' && puedeGestion(element.gestion) && element.estado; else chipEstado">
+                        <mat-select [value]="element.estado" (selectionChange)="cambiarEstado(element, $event.value, $event.source)"
+                            [ngClass]="'estado-' + element.estado" aria-label="Estado del campeonato">
+                            <mat-option *ngFor="let e of estadosCampeonato" [value]="e.valor">{{ e.texto }}</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                    <ng-template #chipEstado>
+                        <span class="chip-estado" [ngClass]="'estado-' + element.estado" *ngIf="element.estado">{{ textoEstado(element.estado) }}</span>
+                    </ng-template>
+                </td>
+            </ng-container>
+
             <ng-container matColumnDef="fecha_inicio">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header="fecha_i"> Fecha inicio</th>
                 <td mat-cell *matCellDef="let element"> {{element.fecha_i}} </td>

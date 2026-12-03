@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-export type EstadoSolicitud = 'borrador' | 'pendiente' | 'aprobado' | 'observado' | 'anulado';
+export type EstadoSolicitud = 'borrador' | 'pendiente' | 'aprobado_tecnico' | 'aprobado' | 'observado' | 'anulado';
 
 export interface SolicitudJugador {
   id: number;
@@ -77,6 +77,11 @@ export class SolicitudesService {
     return this.http.patch<Msg>(`${this.url}/solicitudjugador/revisar/${id}`, { decision, observacion });
   }
 
+  /** Visto bueno final del comité disciplinario (después del comité técnico) */
+  revisarJugadorFinal(id: number, decision: 'aceptar' | 'observar', observacion?: string) {
+    return this.http.patch<Msg>(`${this.url}/solicitudjugador/revisar-final/${id}`, { decision, observacion });
+  }
+
   // ---------- Equipos ----------
   equiposPorRevisar(): Observable<any[]> {
     return this.http.get<any[]>(`${this.url}/equipo/solicitudes`);
@@ -111,20 +116,21 @@ export class SolicitudesService {
     return this.http.patch<Msg>(`${this.url}/pase/revisar/${id}`, { decision, observacion });
   }
 
+  /** Visto bueno final del comité disciplinario (después del comité técnico) */
+  revisarPaseFinal(id: number, decision: 'aceptar' | 'observar', observacion?: string) {
+    return this.http.patch<Msg>(`${this.url}/pase/revisar-final/${id}`, { decision, observacion });
+  }
+
   anularPase(id: number) {
     return this.http.patch<Msg>(`${this.url}/pase/anular/${id}`, {});
   }
 }
 
 /** Texto y color de cada estado, para mostrarlos igual en todas las pantallas. */
-/** Duración del pase de jugador */
+/** Duración del pase de jugador: definitivo o de 1 a 10 gestiones */
 export const DURACIONES_PASE = [
-  { valor: '1', texto: '1 año' },
-  { valor: '2', texto: '2 años' },
-  { valor: '3', texto: '3 años' },
-  { valor: '4', texto: '4 años' },
-  { valor: '5', texto: '5 años' },
-  { valor: 'definitivo', texto: 'Definitivo' },
+  { valor: 'definitivo', texto: 'Pase definitivo' },
+  ...Array.from({ length: 10 }, (_, i) => ({ valor: String(i + 1), texto: i === 0 ? '1 gestión' : `${i + 1} gestiones` })),
 ];
 
 export const ESTADOS: Record<string, { texto: string; clase: string }> = {
@@ -132,6 +138,8 @@ export const ESTADOS: Record<string, { texto: string; clase: string }> = {
   pendiente: { texto: 'En revisión', clase: 'naranja' },
   solicitado: { texto: 'En revisión', clase: 'naranja' },
   aceptado_origen: { texto: 'Aceptado por el club de origen', clase: 'azul' },
+  aprobado_tecnico: { texto: 'Aprobado por comité técnico', clase: 'azul' },
+  cumplido: { texto: 'Cumplido: volvió a su club', clase: 'gris' },
   aprobado: { texto: 'Aprobado', clase: 'verde' },
   observado: { texto: 'Observado', clase: 'rojo' },
   rechazado: { texto: 'Rechazado', clase: 'rojo' },

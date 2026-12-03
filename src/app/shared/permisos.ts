@@ -1,18 +1,19 @@
 // Roles y permisos del sistema (mismos grupos que el backend, según los casos de uso del documento).
 import { jwtDecode } from 'jwt-decode';
 
-export type Rol = 'admin' | 'presidente' | 'comite_tecnico' | 'responsable_categoria' | 'delegado';
+export type Rol = 'admin' | 'presidente' | 'comite_tecnico' | 'comite_disciplinario' | 'responsable_categoria' | 'delegado';
 
 export const ROLES: { valor: Rol; nombre: string }[] = [
   { valor: 'admin', nombre: 'Administrador' },
   { valor: 'presidente', nombre: 'Presidente' },
   { valor: 'comite_tecnico', nombre: 'Comité técnico' },
+  { valor: 'comite_disciplinario', nombre: 'Comité disciplinario' },
   { valor: 'responsable_categoria', nombre: 'Responsable de categoría' },
   { valor: 'delegado', nombre: 'Delegado' },
 ];
 
 export const GRUPOS = {
-  TODOS: ['admin', 'presidente', 'comite_tecnico', 'responsable_categoria', 'delegado'] as Rol[],
+  TODOS: ['admin', 'presidente', 'comite_tecnico', 'comite_disciplinario', 'responsable_categoria', 'delegado'] as Rol[],
   ADMIN: ['admin'] as Rol[],
   // Gestión de usuarios: el comité técnico solo gestiona delegados
   USUARIOS: ['admin', 'comite_tecnico'] as Rol[],
@@ -26,19 +27,27 @@ export const GRUPOS = {
   CATALOGOS: ['admin'] as Rol[],
   // Bitácora y opciones exclusivas del administrador
   ADMIN_SISTEMA: ['admin'] as Rol[],
+  // Visto bueno final de pases y solicitudes de jugadores (después del comité técnico)
+  REVISION_FINAL: ['admin', 'comite_disciplinario'] as Rol[],
+  // Clubs y delegados de la gestión (directorio con celular)
+  DIRECTORIO: ['delegado'] as Rol[],
 };
 
 /**
  * Quién puede ENTRAR a un módulo para consultarlo, además de quien lo modifica:
  * el presidente ve todos los módulos del comité técnico (sin modificar) y genera reportes;
- * el comité técnico consulta disciplinas y categorías.
+ * el comité técnico consulta disciplinas y categorías;
+ * el comité disciplinario ve todo y solo da el visto bueno final a pases y solicitudes de jugadores.
  */
 const VER_ADEMAS: Partial<Record<string, Rol[]>> = {
-  GESTION: ['presidente'],
-  PARTIDOS: ['presidente'],
-  EQUIPOS: ['presidente'],
-  USUARIOS: ['presidente'],
-  CATALOGOS: ['comite_tecnico', 'presidente'],
+  GESTION: ['presidente', 'comite_disciplinario'],
+  PARTIDOS: ['presidente', 'comite_disciplinario'],
+  EQUIPOS: ['presidente', 'comite_disciplinario'],
+  USUARIOS: ['presidente', 'comite_disciplinario'],
+  CATALOGOS: ['comite_tecnico', 'presidente', 'comite_disciplinario'],
+  NOTICIAS: ['comite_disciplinario'],
+  AUSPICIO: ['comite_disciplinario'],
+  NORMAS: ['comite_disciplinario'],
 };
 
 /** ¿Puede ver el módulo (aunque sea solo para consulta)? */

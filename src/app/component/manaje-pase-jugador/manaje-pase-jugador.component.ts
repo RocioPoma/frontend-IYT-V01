@@ -27,6 +27,8 @@ export class ManajePaseJugadorComponent implements OnInit {
   estados = ESTADOS;
   esDelegado = leerToken()?.role === 'delegado';
   esComite = puede('GESTION');
+  /** Visto bueno final: comité disciplinario / administrador */
+  puedeFinal = puede('REVISION_FINAL');
   private miClub = leerToken()?.id_club;
   dataSource: any; //almacena los tatos extraidos del backend
   responseMessage: any;
@@ -212,6 +214,24 @@ export class ManajePaseJugadorComponent implements OnInit {
     }).afterClosed().subscribe((texto) => {
       if (texto === undefined) return;
       this.solicitudes.revisarPase(p.id_pase, decision, texto || undefined).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.fallo(e) });
+    });
+  }
+
+  /** Paso 4: el comité disciplinario da el visto bueno (el jugador cambia de club) u observa (vuelve al comité técnico) */
+  vistoBueno(p: any, decision: 'aceptar' | 'observar') {
+    this.dialog.open(MotivoDialogComponent, {
+      width: '440px',
+      data: {
+        titulo: decision === 'aceptar' ? 'Visto bueno del pase' : 'Observar pase',
+        mensaje: `${p.nombre} ${p.ap_paterno} (CI ${p.ci}): ${p.club_solicitado} → ${p.club_solicitante}.`,
+        obligatorio: decision === 'observar',
+        etiqueta: decision === 'aceptar' ? 'Comentario (opcional)' : 'Observación para el comité técnico',
+        boton: decision === 'aceptar' ? 'Dar visto bueno' : 'Observar',
+        color: decision === 'aceptar' ? 'primary' : 'warn',
+      },
+    }).afterClosed().subscribe((texto) => {
+      if (texto === undefined) return;
+      this.solicitudes.revisarPaseFinal(p.id_pase, decision, texto || undefined).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.fallo(e) });
     });
   }
 

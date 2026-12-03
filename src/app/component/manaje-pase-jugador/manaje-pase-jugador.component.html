@@ -7,7 +7,7 @@
 <mat-card class="barra-filtros">
     <p class="ayuda filtro-ayuda" *ngIf="esDelegado">
         <mat-icon>info</mat-icon>
-        Pase en 3 pasos: el club de destino lo solicita, el club de origen lo acepta y el comité técnico lo aprueba.
+        Pase en 4 pasos: el club de destino lo solicita, el club de origen lo acepta, el comité técnico lo aprueba y el comité disciplinario da el visto bueno final.
     </p>
     <mat-form-field appearance="outline" class="filtro-buscar" subscriptSizing="dynamic">
         <mat-icon matPrefix>search</mat-icon>
@@ -55,7 +55,7 @@
                 <td mat-cell *matCellDef="let element">
                     <b *ngIf="element.duracion_texto">{{ element.duracion_texto }}</b>
                     <span *ngIf="!element.duracion_texto">—</span>
-                    <div class="obs" *ngIf="element.vence">Vence: {{ element.vence }}</div>
+                    <div class="obs" *ngIf="element.hasta_gestion">Hasta la gestión {{ element.hasta_gestion }}{{ element.hasta_estimado ? ' (estimado)' : '' }}</div>
                     <div class="obs" *ngIf="element.motivo">Motivo: {{ element.motivo }}</div>
                 </td>
             </ng-container>
@@ -96,6 +96,11 @@
                         *ngIf="esDelegado && esMiClub(element.id_club_solicitante) && (element.estado === 'solicitado' || element.estado === 'aceptado_origen')"
                         (click)="anular(element)"><mat-icon>block</mat-icon></button>
                     <!-- Comité técnico: aprobación final -->
+                    <!-- Paso final: visto bueno del comité disciplinario -->
+                    <ng-container *ngIf="puedeFinal && element.estado === 'aprobado_tecnico'">
+                        <button mat-flat-button color="primary" (click)="vistoBueno(element, 'aceptar')">Visto bueno</button>
+                        <button mat-button color="warn" (click)="vistoBueno(element, 'observar')">Observar</button>
+                    </ng-container>
                     <ng-container *ngIf="esComite && element.estado === 'aceptado_origen'">
                         <button mat-flat-button color="primary" (click)="revisar(element, 'aprobar')">Aprobar</button>
                         <button mat-button color="warn" (click)="revisar(element, 'rechazar')">Rechazar</button>

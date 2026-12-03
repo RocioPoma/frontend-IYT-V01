@@ -16,7 +16,7 @@ import { leerToken } from '../shared/permisos';
     <mat-dialog-content>
       <p class="aviso-flujo">
         <mat-icon>info</mat-icon>
-        <span>1) Usted solicita el pase · 2) el club de origen lo acepta · 3) el comité técnico lo aprueba y el jugador pasa a su club.</span>
+        <span>1) Usted solicita el pase · 2) el club de origen lo acepta · 3) el comité técnico lo aprueba · 4) el comité disciplinario da el visto bueno y el jugador pasa a su club.</span>
       </p>
       <div class="buscar">
         <mat-form-field appearance="fill">

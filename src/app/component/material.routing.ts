@@ -4,6 +4,7 @@ import { DashboardComponent } from '../dashboard/dashboard.component';
 import { BandejaComiteComponent } from '../solicitudes/bandeja-comite.component';
 import { RouteGuardService } from '../servicios/route-guard.service';
 import { ManageClubComponent } from './manage-club/manage-club.component';
+import { ClubsDelegadosComponent } from './clubs-delegados/clubs-delegados.component';
 import { ManageJugadorComponent } from './manage-jugador/manage-jugador.component';
 import { ManageUserComponent } from './manage-user/manage-user.component';
 import { ManageCampeonatoComponent } from './manage-campeonato/manage-campeonato.component';
@@ -62,6 +63,12 @@ export const MaterialRoutes: Routes = [
         component: ManageClubComponent,
         canActivate: [RouteGuardService],
         data: { grupo: 'GESTION' }
+    },
+    {
+        path: 'clubs-delegados',
+        component: ClubsDelegadosComponent,
+        canActivate: [RouteGuardService],
+        data: { grupo: 'DIRECTORIO' }
     },
     {
         path: 'reglamento',

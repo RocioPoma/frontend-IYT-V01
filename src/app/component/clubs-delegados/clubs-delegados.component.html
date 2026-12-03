@@ -1,0 +1,63 @@
+<app-encabezado titulo="Clubs y delegados" icono="groups"
+  [subtitulo]="gestion ? 'Delegados de la gestión ' + gestion + '. Toque el celular para escribir por WhatsApp.' : 'Toque el celular para escribir por WhatsApp.'">
+</app-encabezado>
+
+<mat-card class="barra-filtros">
+  <mat-form-field appearance="outline" class="filtro-buscar" subscriptSizing="dynamic">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>Buscar club, comunidad o delegado</mat-label>
+    <input matInput [(ngModel)]="filtro" autocomplete="off" />
+  </mat-form-field>
+</mat-card>
+
+<mat-progress-bar *ngIf="cargando" mode="indeterminate"></mat-progress-bar>
+
+<div class="tabla-contenedor">
+  <table class="directorio">
+    <thead>
+      <tr>
+        <th>Logo</th>
+        <th>Club</th>
+        <th>Comunidad</th>
+        <th>Delegado</th>
+        <th>Celular</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let c of filtrados" [class.mio]="c.id === miClub">
+        <td class="col-logo">
+          <img *ngIf="c.logo; else sinLogo" [src]="imgURL + c.logo + '?ancho=128'" alt="Logo de {{ c.nombre }}" />
+          <ng-template #sinLogo><span class="marcador"><mat-icon>shield</mat-icon></span></ng-template>
+          <ng-container *ngIf="c.id === miClub">
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="ocultar" #inputLogo (change)="elegirLogo($event)" />
+            <button mat-stroked-button color="primary" class="btn-logo" [disabled]="subiendo" (click)="inputLogo.click()">
+              <mat-icon>photo_camera</mat-icon> {{ subiendo ? 'Subiendo…' : 'Cambiar logo' }}
+            </button>
+          </ng-container>
+        </td>
+        <td>
+          <b>{{ c.nombre }}</b>
+          <span class="mi-club" *ngIf="c.id === miClub">Mi club</span>
+        </td>
+        <td>{{ c.comunidad }}</td>
+        <td>
+          <div *ngFor="let d of c.delegados">{{ d.nombre }}</div>
+          <small class="vacio" *ngIf="!c.delegados.length">Sin delegado registrado</small>
+        </td>
+        <td>
+          <div *ngFor="let d of c.delegados">
+            <a *ngIf="whatsapp(d.celular) as wa; else sinCel" [href]="wa" target="_blank" rel="noopener" class="wa"
+               [attr.aria-label]="'Escribir por WhatsApp a ' + d.nombre">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.32-1.96 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.94-4.66-4.12-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34.18 0 .36 0 .52.01.17.01.39-.06.61.47.24.55.81 1.92.88 2.06.07.14.12.3.02.48-.09.18-.14.3-.27.46-.14.16-.29.36-.41.48-.14.14-.28.29-.12.56.16.27.71 1.17 1.53 1.9 1.05.94 1.94 1.23 2.21 1.37.27.14.43.12.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></svg>
+              {{ d.celular }}
+            </a>
+            <ng-template #sinCel><small class="vacio">Sin celular</small></ng-template>
+          </div>
+        </td>
+      </tr>
+      <tr *ngIf="!cargando && !filtrados.length">
+        <td colspan="5" class="vacio">No hay clubs para mostrar.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

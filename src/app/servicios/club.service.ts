@@ -26,6 +26,18 @@ export class ClubService {
     return fd;
   }
 
+  /** Clubs con su comunidad y los delegados de la gestión del usuario (con celular) */
+  directorio() {
+    return this.httpClient.get<{ gestion: number | null; mi_club: number | null; clubs: any[] }>(this.url + "/club/directorio");
+  }
+
+  /** El delegado cambia el logo de su propio club */
+  miLogo(logo: File) {
+    const fd = new FormData();
+    fd.append('logo', logo, logo.name);
+    return this.httpClient.patch<{ message: string; logo: string }>(this.url + "/club/mi-logo", fd);
+  }
+
   getClubs() {
     return this.httpClient.get(this.url + "/club/get/")
   }

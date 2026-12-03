@@ -1,5 +1,5 @@
 <app-encabezado titulo="Solicitudes por revisar" icono="fact_check"
-  subtitulo="Jugadores nuevos y actualizaciones enviados por los delegados, inscripciones de equipos y pases aceptados por el club de origen."></app-encabezado>
+  subtitulo="Jugadores nuevos y actualizaciones, inscripciones de equipos y pases. El comité técnico revisa primero y el comité disciplinario da el visto bueno final a jugadores y pases."></app-encabezado>
 
 <mat-card>
   <mat-tab-group mat-stretch-tabs="false" animationDuration="150ms">
@@ -60,7 +60,7 @@
             </ng-container>
             <ng-container matColumnDef="origen">
               <th mat-header-cell *matHeaderCellDef mat-sort-header="club_solicitado">Club de origen</th>
-              <td mat-cell *matCellDef="let p">{{ p.club_solicitado }}<br /><small>Aceptó: {{ p.respondido_por_nombre }} {{ p.fecha_respuesta_f }}</small></td>
+              <td mat-cell *matCellDef="let p">{{ p.club_solicitado }}<br /><small *ngIf="p.respondido_por_nombre">Aceptó: {{ p.respondido_por_nombre }} {{ p.fecha_respuesta_f }}</small></td>
             </ng-container>
             <ng-container matColumnDef="destino">
               <th mat-header-cell *matHeaderCellDef mat-sort-header="club_solicitante">Club de destino</th>
@@ -70,7 +70,7 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header="duracion">Duración</th>
               <td mat-cell *matCellDef="let p">
                 <b>{{ p.duracion_texto || '—' }}</b>
-                <br *ngIf="p.vence" /><small *ngIf="p.vence">Vence: {{ p.vence }}</small>
+                <br *ngIf="p.hasta_gestion" /><small *ngIf="p.hasta_gestion">Hasta la gestión {{ p.hasta_gestion }}</small>
                 <br *ngIf="p.motivo" /><small *ngIf="p.motivo">Motivo: {{ p.motivo }}</small>
               </td>
             </ng-container>
@@ -89,10 +89,15 @@
             <ng-container matColumnDef="acciones">
               <th mat-header-cell *matHeaderCellDef>Acciones</th>
               <td mat-cell *matCellDef="let p" class="acciones">
-                <ng-container *ngIf="editable">
+                <ng-container *ngIf="editable && p.estado === 'aceptado_origen'">
                 <button mat-flat-button color="primary" (click)="revisarPase(p, 'aprobar')"><mat-icon>check</mat-icon> Aprobar</button>
                 <button mat-stroked-button color="warn" (click)="revisarPase(p, 'rechazar')">Rechazar</button>
                 </ng-container>
+                <ng-container *ngIf="puedeFinal && p.estado === 'aprobado_tecnico'">
+                <button mat-flat-button color="primary" (click)="vistoBuenoPase(p, 'aceptar')"><mat-icon>verified</mat-icon> Visto bueno</button>
+                <button mat-stroked-button color="warn" (click)="vistoBuenoPase(p, 'observar')">Observar</button>
+                </ng-container>
+                <small *ngIf="p.estado === 'aprobado_tecnico' && !puedeFinal">Falta el visto bueno del comité disciplinario</small>
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="colPases"></tr>

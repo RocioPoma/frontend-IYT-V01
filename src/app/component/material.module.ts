@@ -12,6 +12,7 @@ import { SolicitudesModule } from '../solicitudes/solicitudes.module';
 import { ConfirmationComponent } from './dialog/confirmation/confirmation.component';
 import { ChangePasswordComponent } from './dialog/change-password/change-password.component';
 import { ManageClubComponent } from './manage-club/manage-club.component';
+import { ClubsDelegadosComponent } from './clubs-delegados/clubs-delegados.component';
 import { ClubComponent } from './dialog/club/club.component';
 import { ManageJugadorComponent } from './manage-jugador/manage-jugador.component';
 import { JugadorComponent } from './dialog/jugador/jugador.component';
@@ -61,6 +62,7 @@ import { AuspiciadorComponent } from './dialog/auspiciador/auspiciador.component
     ConfirmationComponent,
     ChangePasswordComponent,
     ManageClubComponent,
+    ClubsDelegadosComponent,
     ClubComponent,
     ManageJugadorComponent,
     JugadorComponent,

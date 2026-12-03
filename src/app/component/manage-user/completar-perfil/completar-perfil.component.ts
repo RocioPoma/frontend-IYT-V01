@@ -31,7 +31,7 @@ import { leerToken } from '../../../shared/permisos';
           <mat-error>El primer apellido es obligatorio y solo admite letras.</mat-error>
         </mat-form-field>
         <mat-form-field appearance="fill" class="campo">
-          <mat-label>Segundo apellido (opcional)</mat-label>
+          <mat-label>Segundo apellido</mat-label>
           <input matInput formControlName="segundo_apellido">
           <mat-error>Solo se admiten letras.</mat-error>
         </mat-form-field>

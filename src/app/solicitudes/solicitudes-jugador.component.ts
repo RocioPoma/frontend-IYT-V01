@@ -30,6 +30,8 @@ const CAMPOS: [keyof SolicitudJugador, string][] = [
 export class SolicitudesJugadorComponent implements OnInit {
   /** Aceptar u observar: comité técnico / administrador (el presidente solo consulta) */
   readonly puedeRevisar = puede('GESTION');
+  /** Visto bueno final: comité disciplinario / administrador */
+  readonly puedeFinal = puede('REVISION_FINAL');
 
   @Input() modo: 'delegado' | 'comite' = 'delegado';
   @Output() cambio = new EventEmitter<number>();
@@ -43,7 +45,7 @@ export class SolicitudesJugadorComponent implements OnInit {
 
   get columnas(): string[] {
     return this.modo === 'comite'
-      ? ['foto', 'tipo', 'jugador', 'club', 'cambios', 'documento', 'fecha', 'acciones']
+      ? ['foto', 'tipo', 'jugador', 'club', 'cambios', 'documento', 'estado', 'fecha', 'acciones']
       : ['foto', 'tipo', 'jugador', 'estado', 'fecha', 'acciones'];
   }
 
@@ -53,14 +55,27 @@ export class SolicitudesJugadorComponent implements OnInit {
 
   cargar(): void {
     this.cargando = true;
-    this.solicitudes.jugadores(this.modo === 'comite' ? { estado: 'pendiente' } : {}).subscribe({
+    this.solicitudes.jugadores(this.modo === 'comite' ? { estado: this.estadosPorRevisar() } : {}).subscribe({
       next: (f) => {
         this.filas = this.modo === 'delegado' ? f.filter((x) => x.estado !== 'anulado') : f;
         this.cargando = false;
-        this.cambio.emit(this.filas.filter((x) => x.estado === 'pendiente').length);
+        this.cambio.emit(this.modo === 'comite' ? this.filas.filter((x) => this.puedeRevisarFila(x)).length : this.filas.filter((x) => x.estado === 'pendiente').length);
       },
       error: (e) => { this.cargando = false; this.error(e); },
     });
+  }
+
+  /** Comité técnico: pendientes · comité disciplinario: aprobadas por el comité técnico · administrador: ambas */
+  private estadosPorRevisar(): string {
+    const e: string[] = [];
+    if (this.puedeRevisar) e.push('pendiente');
+    if (this.puedeFinal) e.push('aprobado_tecnico');
+    return (e.length ? e : ['pendiente', 'aprobado_tecnico']).join(',');
+  }
+
+  /** ¿El usuario puede revisar esta fila? (cada comité revisa su paso) */
+  puedeRevisarFila(s: SolicitudJugador): boolean {
+    return (s.estado === 'pendiente' && this.puedeRevisar) || (s.estado === 'aprobado_tecnico' && this.puedeFinal);
   }
 
   nombre(s: SolicitudJugador): string {
@@ -130,7 +145,7 @@ export class SolicitudesJugadorComponent implements OnInit {
       .open(MotivoDialogComponent, {
         width: '440px',
         data: {
-          titulo: s.tipo === 'alta' ? 'Aceptar jugador nuevo' : 'Aceptar actualización',
+          titulo: s.estado === 'aprobado_tecnico' ? 'Dar visto bueno final' : (s.tipo === 'alta' ? 'Aceptar jugador nuevo' : 'Aceptar actualización'),
           mensaje: `${this.nombre(s)} (CI ${s.ci}) — ${s.club}. ${s.tipo === 'alta' ? 'Se agregará a la lista oficial.' : 'Los cambios se aplicarán a la lista oficial.'}`,
           obligatorio: false, etiqueta: 'Comentario (opcional)', boton: 'Aceptar',
         },
@@ -138,7 +153,7 @@ export class SolicitudesJugadorComponent implements OnInit {
       .afterClosed()
       .subscribe((texto) => {
         if (texto === undefined) return;
-        this.solicitudes.revisarJugador(s.id, 'aceptar', texto || undefined).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.error(e) });
+        this.decidir(s, 'aceptar', texto || undefined).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.error(e) });
       });
   }
 
@@ -151,8 +166,15 @@ export class SolicitudesJugadorComponent implements OnInit {
       .afterClosed()
       .subscribe((texto) => {
         if (!texto) return;
-        this.solicitudes.revisarJugador(s.id, 'observar', texto).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.error(e) });
+        this.decidir(s, 'observar', texto).subscribe({ next: (r) => this.ok(r.message), error: (e) => this.error(e) });
       });
+  }
+
+  /** Revisión del comité técnico o visto bueno final del comité disciplinario, según el paso */
+  private decidir(s: SolicitudJugador, decision: 'aceptar' | 'observar', texto?: string) {
+    return s.estado === 'aprobado_tecnico'
+      ? this.solicitudes.revisarJugadorFinal(s.id, decision, texto)
+      : this.solicitudes.revisarJugador(s.id, decision, texto);
   }
 
   private ok(mensaje: string): void {

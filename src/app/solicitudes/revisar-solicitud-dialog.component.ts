@@ -23,7 +23,8 @@ type Vista = 'pdf' | 'imagen' | 'otro' | 'ninguno';
   template: `
     <mat-toolbar class="barra-revisar">
       <div class="titulo">
-        <span>Revisar solicitud · {{ s.tipo === 'alta' ? 'Jugador nuevo' : 'Actualización' }}</span>
+        <span>{{ final ? 'Visto bueno final' : 'Revisar solicitud' }} · {{ s.tipo === 'alta' ? 'Jugador nuevo' : 'Actualización' }}</span>
+        <small *ngIf="final">Aprobada por el comité técnico. El jugador entra a la lista oficial con su visto bueno.</small>
         <small>{{ s.club }}{{ s.comunidad_club ? ' - ' + s.comunidad_club : '' }} · enviada {{ s.fecha_solicitud_f }}{{ s.solicitado_por_nombre ? ' por ' + s.solicitado_por_nombre : '' }}</small>
       </div>
     </mat-toolbar>
@@ -125,9 +126,9 @@ type Vista = 'pdf' | 'imagen' | 'otro' | 'ninguno';
     <mat-dialog-actions class="acciones">
       <ng-container *ngIf="!modoObservar">
         <button mat-flat-button color="primary" (click)="aceptar()" [disabled]="guardando || form.invalid">
-          <mat-icon>check</mat-icon> {{ corregido ? 'Guardar correcciones y aceptar' : 'Aceptar' }}
+          <mat-icon>check</mat-icon> {{ final ? 'Dar visto bueno' : (corregido ? 'Guardar correcciones y aceptar' : 'Aceptar') }}
         </button>
-        <button mat-stroked-button color="primary" *ngIf="corregido" (click)="guardar()" [disabled]="guardando || form.invalid">
+        <button mat-stroked-button color="primary" *ngIf="corregido && !final" (click)="guardar()" [disabled]="guardando || form.invalid">
           <mat-icon>save</mat-icon> Solo guardar correcciones
         </button>
         <button mat-stroked-button color="primary" (click)="modoObservar = true" [disabled]="guardando">
@@ -197,6 +198,8 @@ export class RevisarSolicitudDialogComponent implements OnInit, OnDestroy {
   guardando = false;
   modoObservar = false;
   observacion = '';
+  /** Solicitud aprobada por el comité técnico: el comité disciplinario da el visto bueno final (sin corregir datos) */
+  final = false;
   private blobUrl: string | null = null;
 
   constructor(
@@ -218,6 +221,8 @@ export class RevisarSolicitudDialogComponent implements OnInit, OnDestroy {
       sexo: [this.s.sexo, Validators.required],
       decendencia: [this.s.decendencia || null],
     });
+    this.final = this.s.estado === 'aprobado_tecnico';
+    if (this.final) this.form.disable();
   }
 
   ngOnInit(): void {
@@ -318,7 +323,9 @@ export class RevisarSolicitudDialogComponent implements OnInit, OnDestroy {
     if (this.corregido && !(await this.guardar(false))) return;
     this.guardando = true;
     try {
-      const r = await firstValueFrom(this.solicitudes.revisarJugador(this.s.id, 'aceptar'));
+      const r = await firstValueFrom(this.final
+        ? this.solicitudes.revisarJugadorFinal(this.s.id, 'aceptar')
+        : this.solicitudes.revisarJugador(this.s.id, 'aceptar'));
       this.snackbar.openSnackBar(r.message, 'success');
       this.ref.close(true);
     } catch (e) {
@@ -331,7 +338,9 @@ export class RevisarSolicitudDialogComponent implements OnInit, OnDestroy {
   async observar(): Promise<void> {
     this.guardando = true;
     try {
-      const r = await firstValueFrom(this.solicitudes.revisarJugador(this.s.id, 'observar', this.observacion.trim()));
+      const r = await firstValueFrom(this.final
+        ? this.solicitudes.revisarJugadorFinal(this.s.id, 'observar', this.observacion.trim())
+        : this.solicitudes.revisarJugador(this.s.id, 'observar', this.observacion.trim()));
       this.snackbar.openSnackBar(r.message, 'success');
       this.ref.close(true);
     } catch (e) {

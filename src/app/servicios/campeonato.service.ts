@@ -83,6 +83,11 @@ export class CampeonatoService {
   }
 
   //----------------------API PARA ACTUALIZAR ESTADO -------------------------------------------
+  /** Estado del campeonato: inscripciones, desarrollo, finalizado o suspendido */
+  updateEstado(data: { id: number; estado: string }) {
+    return this.httpClient.patch<{ message: string }>(this.url + "/campeonato/estado", data);
+  }
+
   updateStatus(data: any) {
     return this.httpClient.patch(this.url +
       "/campeonato/updateStatus/", data, {
@@ -123,3 +128,10 @@ export class CampeonatoService {
 
 }
 
+/** Estados del campeonato (texto y color para mostrarlos igual en todas las pantallas) */
+export const ESTADOS_CAMPEONATO: { valor: string; texto: string; clase: string }[] = [
+  { valor: 'inscripciones', texto: 'Inscripciones', clase: 'azul' },
+  { valor: 'desarrollo', texto: 'En desarrollo', clase: 'verde' },
+  { valor: 'finalizado', texto: 'Finalizado', clase: 'gris' },
+  { valor: 'suspendido', texto: 'Suspendido', clase: 'rojo' },
+];

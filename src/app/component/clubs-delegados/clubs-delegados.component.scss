@@ -1,0 +1,69 @@
+.directorio {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #424242;
+    padding: 12px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+  }
+  tr.mio td { background: #f1f8f4; }
+}
+
+.col-logo {
+  width: 150px;
+  img, .marcador {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #eceff1;
+    color: #90a4ae;
+    vertical-align: middle;
+  }
+}
+.btn-logo { display: block; margin-top: 6px; font-size: 12px; }
+.ocultar { display: none; }
+
+.mi-club {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #1b5e20;
+  color: #fff;
+  font-size: 11px;
+}
+
+.wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #128c4a;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 2px 0;
+  &:hover { text-decoration: underline; }
+}
+
+.vacio { color: #757575; }
+
+@media (max-width: 700px) {
+  .directorio th:nth-child(3), .directorio td:nth-child(3) { display: none; }
+  .col-logo { width: 90px; }
+}

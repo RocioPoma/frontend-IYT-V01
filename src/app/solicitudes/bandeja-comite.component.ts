@@ -22,6 +22,8 @@ import { urlDocumentoPrivado } from '../shared/permisos';
 export class BandejaComiteComponent implements OnInit {
   /** Aprobar / observar: comité técnico / administrador (el presidente solo consulta) */
   readonly editable = puede('GESTION');
+  /** Visto bueno final de pases y jugadores: comité disciplinario / administrador */
+  readonly puedeFinal = puede('REVISION_FINAL');
 
   nJugadores = 0;
   equipos: any[] = [];
@@ -47,7 +49,10 @@ export class BandejaComiteComponent implements OnInit {
   }
 
   cargarPases(): void {
-    this.solicitudes.pases('aceptado_origen').subscribe({ next: (p) => (this.pases = p), error: (e) => this.error(e) });
+    // Comité técnico: aceptados por el club de origen · comité disciplinario: aprobados por el comité técnico
+    const estados = [this.editable ? 'aceptado_origen' : '', this.puedeFinal ? 'aprobado_tecnico' : ''].filter(Boolean);
+    this.solicitudes.pases((estados.length ? estados : ['aceptado_origen', 'aprobado_tecnico']).join(','))
+      .subscribe({ next: (p) => (this.pases = p), error: (e) => this.error(e) });
   }
 
   verEquipo(e: any): void {
@@ -98,6 +103,30 @@ export class BandejaComiteComponent implements OnInit {
       .subscribe((texto) => {
         if (texto === undefined) return;
         this.solicitudes.revisarPase(p.id_pase, decision, texto || undefined).subscribe({
+          next: (r) => { this.ok(r.message); this.cargarPases(); },
+          error: (x) => this.error(x),
+        });
+      });
+  }
+
+  /** Visto bueno final del comité disciplinario: aceptar (el jugador cambia de club) u observar (vuelve al comité técnico) */
+  vistoBuenoPase(p: any, decision: 'aceptar' | 'observar'): void {
+    this.dialog
+      .open(MotivoDialogComponent, {
+        width: '440px',
+        data: {
+          titulo: decision === 'aceptar' ? 'Visto bueno del pase' : 'Observar pase',
+          mensaje: `${p.nombre} ${p.ap_paterno} (CI ${p.ci}): ${p.club_solicitado} → ${p.club_solicitante}. ${decision === 'aceptar' ? 'El jugador pasará al nuevo club.' : 'El pase vuelve al comité técnico.'}`,
+          obligatorio: decision === 'observar',
+          etiqueta: decision === 'aceptar' ? 'Comentario (opcional)' : 'Observación para el comité técnico',
+          boton: decision === 'aceptar' ? 'Dar visto bueno' : 'Observar',
+          color: decision === 'aceptar' ? 'primary' : 'warn',
+        },
+      })
+      .afterClosed()
+      .subscribe((texto) => {
+        if (texto === undefined) return;
+        this.solicitudes.revisarPaseFinal(p.id_pase, decision, texto || undefined).subscribe({
           next: (r) => { this.ok(r.message); this.cargarPases(); },
           error: (x) => this.error(x),
         });
