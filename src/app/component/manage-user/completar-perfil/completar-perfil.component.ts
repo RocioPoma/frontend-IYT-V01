@@ -17,8 +17,8 @@ import { leerToken } from '../../../shared/permisos';
   template: `
     <h2 mat-dialog-title>Complete sus datos</h2>
     <mat-dialog-content>
-      <p class="aviso">Para continuar, registre su <b>primer apellido</b>. El segundo apellido es opcional.
-        Si en "Nombre(s)" escribió también sus apellidos, déjelo solo con su nombre.</p>
+      <p class="aviso"><b>Para continuar, complete los datos de sus apellidos.</b>
+        Si en "Nombre(s)" escribió también sus apellidos, déjelo solo con su nombre y ponga los apellidos donde corresponde.</p>
       <form [formGroup]="form" (ngSubmit)="guardar()">
         <mat-form-field appearance="fill" class="campo">
           <mat-label>Nombre(s)</mat-label>
