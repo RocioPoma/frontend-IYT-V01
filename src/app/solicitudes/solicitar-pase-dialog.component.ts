@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
-import { SolicitudesService } from './solicitudes.service';
+import { SolicitudesService, DURACIONES_PASE } from './solicitudes.service';
 import { SnackbarService } from '../servicios/snackbar.service';
 import { GlobalCostants } from '../shared/global-constants';
 import { leerToken } from '../shared/permisos';
@@ -35,34 +35,72 @@ import { leerToken } from '../shared/permisos';
       </div>
       <ng-container *ngIf="jugador && !mismoClub">
         <mat-form-field appearance="fill" class="ancho">
+          <mat-label>Duración del pase</mat-label>
+          <mat-select [formControl]="duracion" required>
+            <mat-option *ngFor="let d of duraciones" [value]="d.valor">{{ d.texto }}</mat-option>
+          </mat-select>
+          <mat-error>Seleccione la duración del pase.</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="ancho">
+          <mat-label>Motivo del pase{{ esDefinitivo ? '' : ' (opcional)' }}</mat-label>
+          <textarea matInput [formControl]="motivo" rows="2" maxlength="500" [required]="esDefinitivo"></textarea>
+          <mat-hint *ngIf="esDefinitivo">Obligatorio para el pase definitivo.</mat-hint>
+          <mat-error>Escriba el motivo del pase definitivo (mínimo 5 caracteres).</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="fill" class="ancho">
           <mat-label>Comentario (opcional)</mat-label>
           <textarea matInput [formControl]="observacion" rows="2" maxlength="500"></textarea>
         </mat-form-field>
-        <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegir($event)" #inputDoc />
-        <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>attach_file</mat-icon> Hoja de pase (opcional)</button>
-        <span class="nombre-archivo"> {{ documento?.name }}</span>
+        <div class="adjuntos">
+          <div>
+            <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegir($event, 'documentacion')" #inputRespaldo />
+            <button mat-stroked-button type="button" (click)="inputRespaldo.click()"><mat-icon>attach_file</mat-icon> Adjuntar documentación</button>
+            <span class="nombre-archivo"> {{ documentacion?.name }}</span>
+          </div>
+          <div>
+            <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegir($event, 'documento')" #inputDoc />
+            <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>description</mat-icon> Adjuntar hoja de pase</button>
+            <span class="nombre-archivo"> {{ documento?.name }}</span>
+          </div>
+          <small>PDF o imagen. Si aún no tiene la hoja de pase firmada, el club de origen puede adjuntarla al aceptar.</small>
+        </div>
       </ng-container>
     </mat-dialog-content>
     <mat-dialog-actions align="center">
-      <button mat-flat-button color="primary" [disabled]="!jugador || mismoClub || enviando" (click)="solicitar()"><mat-icon>send</mat-icon> Solicitar pase</button>
+      <button mat-flat-button color="primary" [disabled]="!jugador || mismoClub || enviando || duracion.invalid || motivo.invalid" (click)="solicitar()"><mat-icon>send</mat-icon> Solicitar pase</button>
       <button mat-button mat-dialog-close>Cerrar</button>
     </mat-dialog-actions>
   `,
   styleUrls: ['./solicitudes.scss'],
   styles: [`.buscar { display: flex; gap: 12px; align-items: center; } .jugador { display: flex; gap: 10px; align-items: center; padding: 10px; background: #f5f5f5; border-radius: 8px; margin-bottom: 12px; }
-            .error { color: #c62828; } .ancho { width: 100%; }`],
+            .error { color: #c62828; } .ancho { width: 100%; }
+            .adjuntos { display: flex; flex-direction: column; gap: 8px; } .adjuntos small { color: #666; }`],
 })
 export class SolicitarPaseDialogComponent {
   ci = new FormControl('', [Validators.required, Validators.minLength(4)]);
   observacion = new FormControl('');
+  duracion = new FormControl('', Validators.required);
+  motivo = new FormControl('');
+  duraciones = DURACIONES_PASE;
   jugador: any = null;
   documento: File | null = null;
+  documentacion: File | null = null;
   mensaje = '';
   buscando = false;
   enviando = false;
   private miClub = leerToken()?.id_club;
 
-  constructor(private solicitudes: SolicitudesService, private snackbar: SnackbarService, private ref: MatDialogRef<SolicitarPaseDialogComponent>) {}
+  constructor(private solicitudes: SolicitudesService, private snackbar: SnackbarService, private ref: MatDialogRef<SolicitarPaseDialogComponent>) {
+    // El motivo es obligatorio solo si el pase es definitivo
+    this.duracion.valueChanges.subscribe((v) => {
+      this.motivo.setValidators(v === 'definitivo' ? [Validators.required, Validators.minLength(5)] : []);
+      this.motivo.updateValueAndValidity();
+    });
+  }
+
+  get esDefinitivo(): boolean {
+    return this.duracion.value === 'definitivo';
+  }
 
   get mismoClub(): boolean {
     return !!this.jugador && String(this.jugador.clubId) === String(this.miClub);
@@ -82,15 +120,18 @@ export class SolicitarPaseDialogComponent {
     });
   }
 
-  elegir(ev: Event): void {
-    this.documento = (ev.target as HTMLInputElement).files?.[0] || null;
+  elegir(ev: Event, campo: 'documento' | 'documentacion'): void {
+    this[campo] = (ev.target as HTMLInputElement).files?.[0] || null;
   }
 
   solicitar(): void {
     const fd = new FormData();
     fd.append('ci', this.jugador.ci);
+    fd.append('duracion', String(this.duracion.value));
+    if (this.motivo.value) fd.append('motivo', String(this.motivo.value).trim());
     if (this.observacion.value) fd.append('observacion', this.observacion.value);
     if (this.documento) fd.append('documento', this.documento);
+    if (this.documentacion) fd.append('documentacion', this.documentacion);
     this.enviando = true;
     this.solicitudes.solicitarPase(fd).subscribe({
       next: (r) => { this.snackbar.openSnackBar(r.message, 'success'); this.ref.close(true); },

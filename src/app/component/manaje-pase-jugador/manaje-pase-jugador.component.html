@@ -50,13 +50,27 @@
                 <td mat-cell *matCellDef="let element"> {{element.fecha2}}</td>
             </ng-container>
 
-            <ng-container matColumnDef="documento">
-                <th mat-header-cell *matHeaderCellDef> Documento PDF</th>
+            <ng-container matColumnDef="duracion">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header="duracion">Duración</th>
                 <td mat-cell *matCellDef="let element">
-                    <div *ngIf="(element.documento!=null)">
-                        <a [href]="docPrivado(element.documento)" target="_blank" matTooltip="Ver Documento">
-                            <img width="30px" height="30px" src="../../../assets/img/pdf-icono.png" alt="no exist">
+                    <b *ngIf="element.duracion_texto">{{ element.duracion_texto }}</b>
+                    <span *ngIf="!element.duracion_texto">—</span>
+                    <div class="obs" *ngIf="element.vence">Vence: {{ element.vence }}</div>
+                    <div class="obs" *ngIf="element.motivo">Motivo: {{ element.motivo }}</div>
+                </td>
+            </ng-container>
+
+            <ng-container matColumnDef="documento">
+                <th mat-header-cell *matHeaderCellDef> Documentos</th>
+                <td mat-cell *matCellDef="let element">
+                    <div class="docs-pase">
+                        <a *ngIf="element.documento" [href]="docPrivado(element.documento)" target="_blank" rel="noopener" matTooltip="Ver hoja de pase">
+                            <img width="28" height="28" src="../../../assets/img/pdf-icono.png" alt="Hoja de pase"><small>Hoja de pase</small>
                         </a>
+                        <a *ngIf="element.documentacion" [href]="docPrivado(element.documentacion)" target="_blank" rel="noopener" matTooltip="Ver documentación">
+                            <img width="28" height="28" src="../../../assets/img/pdf-icono.png" alt="Documentación"><small>Documentación</small>
+                        </a>
+                        <small *ngIf="!element.documento && !element.documentacion">Sin adjuntos</small>
                     </div>
                 </td>
             </ng-container>

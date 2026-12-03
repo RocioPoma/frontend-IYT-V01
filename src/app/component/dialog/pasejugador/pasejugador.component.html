@@ -63,21 +63,44 @@
             </div>
 
             <div fxLayout="row wrap">
-                <div fxLayout="row wrap">
-                    <div class="radio_buton" appearance="fill" fxFlex>
-                        <mat-label>Documento</mat-label><br>
-                        <input (change)="selectFile($event)" formControlName="documento"
-                            class="form-control-file" type="file">
-                    </div>
-                </div>
+                <mat-form-field appearance="fill" fxFlex>
+                    <mat-label>Duración del pase</mat-label>
+                    <mat-select formControlName="duracion" required>
+                        <mat-option *ngFor="let d of duraciones" [value]="d.valor">{{ d.texto }}</mat-option>
+                    </mat-select>
+                    <mat-error>Seleccione la duración del pase.</mat-error>
+                </mat-form-field>
             </div>
-            
+
+            <div fxLayout="row wrap">
+                <mat-form-field appearance="fill" fxFlex>
+                    <mat-label>Motivo del pase{{ esDefinitivo ? '' : ' (opcional)' }}</mat-label>
+                    <textarea matInput formControlName="motivo" rows="2" maxlength="500" [required]="esDefinitivo"></textarea>
+                    <mat-hint *ngIf="esDefinitivo">Obligatorio para el pase definitivo.</mat-hint>
+                    <mat-error>Escriba el motivo del pase definitivo (mínimo 5 caracteres).</mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="adjuntos-pase">
+                <div>
+                    <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegirDocumentacion($event)" #inputRespaldo>
+                    <button mat-stroked-button type="button" (click)="inputRespaldo.click()"><mat-icon>attach_file</mat-icon> Adjuntar documentación</button>
+                    <span class="nombre-archivo"> {{ documentacion?.name || (dialogData.data?.documentacion ? 'Ya tiene documentación (puede reemplazarla)' : '') }}</span>
+                </div>
+                <div>
+                    <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="selectFile($event)" #inputHoja>
+                    <button mat-stroked-button type="button" (click)="inputHoja.click()"><mat-icon>description</mat-icon> Adjuntar hoja de pase</button>
+                    <span class="nombre-archivo"> {{ file?.name || (dialogData.data?.documento ? 'Ya tiene hoja de pase (puede reemplazarla)' : '') }}</span>
+                </div>
+                <small *ngIf="dialogAction !== 'Edit'">La hoja de pase firmada es obligatoria para registrar el pase directo.</small>
+            </div>
+
         </div>
     </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="center">
     <button mat-raised-button color="primary" type="submit" (click)="handleSubmit()"
-        [disabled]="!(paseForm.valid && paseForm.dirty)">{{action}}</button>
+        [disabled]="!(paseForm.valid && (paseForm.dirty || file || documentacion)) || (dialogAction !== 'Edit' && !file)">{{action}}</button>
     <button mat-raised-button color="primary" mat-dialog-close>Cancelar</button>
 </mat-dialog-actions> 

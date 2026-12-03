@@ -27,7 +27,7 @@ export class BandejaComiteComponent implements OnInit {
   equipos: any[] = [];
   pases: any[] = [];
   colEquipos = ['club', 'categoria', 'jugadores', 'fecha', 'acciones'];
-  colPases = ['jugador', 'origen', 'destino', 'documento', 'fecha', 'acciones'];
+  colPases = ['jugador', 'origen', 'destino', 'duracion', 'documento', 'fecha', 'acciones'];
   imgUrl = environment.apiUrl + '/uploads/img/';
 
   constructor(

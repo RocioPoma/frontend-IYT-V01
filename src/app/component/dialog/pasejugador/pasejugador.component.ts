@@ -7,6 +7,7 @@ import { PasejugadorService } from 'src/app/servicios/pasejugador.service';
 import { SnackbarService } from 'src/app/servicios/snackbar.service';
 import { GlobalCostants } from 'src/app/shared/global-constants';
 import { environment } from 'src/environments/environment';
+import { DURACIONES_PASE } from 'src/app/solicitudes/solicitudes.service';
 
 @Component({
   standalone: false,
@@ -23,6 +24,8 @@ export class PasejugadorComponent implements OnInit {
   action: any = "Añadir";
   responseMessage: any;
   file!: File;
+  documentacion: File | null = null;
+  duraciones = DURACIONES_PASE;
   photoSelected!: ArrayBuffer | string | null;
   club: any = [];
   jugador: any = [];
@@ -52,7 +55,13 @@ export class PasejugadorComponent implements OnInit {
       id_club_solicitado: [null, Validators.required],
       ci: [null, Validators.required],
       fecha: [null, Validators.required],
-      documento: [null]
+      duracion: [null, Validators.required],
+      motivo: [''],
+    });
+    // El motivo es obligatorio solo si el pase es definitivo
+    this.paseForm.controls.duracion.valueChanges.subscribe((v: string) => {
+      this.paseForm.controls.motivo.setValidators(v === 'definitivo' ? [Validators.required, Validators.minLength(5)] : []);
+      this.paseForm.controls.motivo.updateValueAndValidity();
     });
     if (this.dialogData.action === 'Edit') {
       this.dialogAction = "Edit";
@@ -107,6 +116,14 @@ export class PasejugadorComponent implements OnInit {
     }
   }
 
+  get esDefinitivo(): boolean {
+    return this.paseForm?.controls?.duracion?.value === 'definitivo';
+  }
+
+  elegirDocumentacion(event: any) {
+    this.documentacion = event.target.files?.[0] || null;
+  }
+
   obtenerIdClubSolicitado(idClub:any){
     this.idClub=idClub;
   }
@@ -127,9 +144,11 @@ export class PasejugadorComponent implements OnInit {
       id_club_solicitante: formData.id_club_solicitante,
       id_club_solicitado: formData.id_club_solicitado,
       ci: formData.ci,
-      fecha: formData.fecha
+      fecha: formData.fecha,
+      duracion: formData.duracion,
+      motivo: formData.motivo,
     }
-    this.paseJugadorService.add(data, this.file).subscribe((response: any) => {
+    this.paseJugadorService.add(data, this.file, this.documentacion).subscribe((response: any) => {
       this.dialogRef.close();
       this.onAddPase.emit();
       this.responseMessage = response.message;
@@ -156,8 +175,10 @@ export class PasejugadorComponent implements OnInit {
       ci: formData.ci,
       fecha: formData.fecha,
       nombredoc: this.dialogData.data.documento,
+      duracion: formData.duracion,
+      motivo: formData.motivo,
     }
-    this.paseJugadorService.update(data, this.file).subscribe((response: any) => {
+    this.paseJugadorService.update(data, this.file, this.documentacion).subscribe((response: any) => {
       this.dialogRef.close();
       this.onEditPase.emit();
       this.responseMessage = response.message;

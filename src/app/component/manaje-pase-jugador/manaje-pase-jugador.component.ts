@@ -23,7 +23,7 @@ import { PasejugadorComponent } from '../dialog/pasejugador/pasejugador.componen
 })
 export class ManajePaseJugadorComponent implements OnInit {
 
-  displayedColumns: string[] = ['numero','ci','jugador','clubsolicitante','clubsolicitado','fecha', 'documento', 'estado', 'acciones'];
+  displayedColumns: string[] = ['numero','ci','jugador','clubsolicitante','clubsolicitado','fecha', 'duracion', 'documento', 'estado', 'acciones'];
   estados = ESTADOS;
   esDelegado = leerToken()?.role === 'delegado';
   esComite = puede('GESTION');

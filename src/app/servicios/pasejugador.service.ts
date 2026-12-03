@@ -15,26 +15,32 @@ export class PasejugadorService {
   }
 
   //----------------------API PARA AGREGAR REGLAMENTO incluye file ------------------
-  add(data: any, documento: File) {
+  add(data: any, documento: File, documentacion?: File | null) {
     const fd = new FormData();
+    fd.append('duracion', data.duracion || '');
+    if (data.motivo) fd.append('motivo', data.motivo);
+    if (documentacion) fd.append('documentacion', documentacion);
     fd.append('id_club_solicitante', data.id_club_solicitante);
     fd.append('id_club_solicitado', data.id_club_solicitado);
     fd.append('ci', data.ci);
     fd.append('fecha', data.fecha);
-    fd.append('documento', documento);
+    if (documento) fd.append('documento', documento);
     return this.httpClient.post(this.url +
       "/pase/add/", fd);
   }
 
   //----------------------API PARA MODIFICAR REGLAMENTO incluye file ------------------------------
-  update(data: any, documento: File) {
+  update(data: any, documento: File, documentacion?: File | null) {
     const fd = new FormData();
+    fd.append('duracion', data.duracion || '');
+    if (data.motivo) fd.append('motivo', data.motivo);
+    if (documentacion) fd.append('documentacion', documentacion);
     fd.append('id_pase', data.id_pase);
     fd.append('id_club_solicitante', data.id_club_solicitante);
     fd.append('id_club_solicitado', data.id_club_solicitado);
     fd.append('ci', data.ci);
     fd.append('fecha', data.fecha);
-    fd.append('documento', documento);
+    if (documento) fd.append('documento', documento);
     return this.httpClient.patch(this.url +
       "/pase/update/", fd);
   }

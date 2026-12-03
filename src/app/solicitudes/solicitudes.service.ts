@@ -117,6 +117,16 @@ export class SolicitudesService {
 }
 
 /** Texto y color de cada estado, para mostrarlos igual en todas las pantallas. */
+/** Duración del pase de jugador */
+export const DURACIONES_PASE = [
+  { valor: '1', texto: '1 año' },
+  { valor: '2', texto: '2 años' },
+  { valor: '3', texto: '3 años' },
+  { valor: '4', texto: '4 años' },
+  { valor: '5', texto: '5 años' },
+  { valor: 'definitivo', texto: 'Definitivo' },
+];
+
 export const ESTADOS: Record<string, { texto: string; clase: string }> = {
   borrador: { texto: 'Borrador', clase: 'gris' },
   pendiente: { texto: 'En revisión', clase: 'naranja' },

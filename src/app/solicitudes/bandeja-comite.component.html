@@ -66,11 +66,20 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header="club_solicitante">Club de destino</th>
               <td mat-cell *matCellDef="let p">{{ p.club_solicitante }}<br /><small>{{ p.observacion }}</small></td>
             </ng-container>
-            <ng-container matColumnDef="documento">
-              <th mat-header-cell *matHeaderCellDef>Hoja de pase</th>
+            <ng-container matColumnDef="duracion">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header="duracion">Duración</th>
               <td mat-cell *matCellDef="let p">
-                <a *ngIf="p.documento" [href]="doc(p.documento)" target="_blank" rel="noopener"><img width="28" height="28" src="assets/img/pdf-icono.png" alt="Documento" /></a>
-                <small *ngIf="!p.documento">Sin adjunto</small>
+                <b>{{ p.duracion_texto || '—' }}</b>
+                <br *ngIf="p.vence" /><small *ngIf="p.vence">Vence: {{ p.vence }}</small>
+                <br *ngIf="p.motivo" /><small *ngIf="p.motivo">Motivo: {{ p.motivo }}</small>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="documento">
+              <th mat-header-cell *matHeaderCellDef>Documentos</th>
+              <td mat-cell *matCellDef="let p">
+                <a *ngIf="p.documento" [href]="doc(p.documento)" target="_blank" rel="noopener" title="Hoja de pase"><img width="28" height="28" src="assets/img/pdf-icono.png" alt="Hoja de pase" /><small>Hoja</small></a>
+                <a *ngIf="p.documentacion" [href]="doc(p.documentacion)" target="_blank" rel="noopener" title="Documentación"><img width="28" height="28" src="assets/img/pdf-icono.png" alt="Documentación" /><small>Respaldo</small></a>
+                <small *ngIf="!p.documento && !p.documentacion">Sin adjuntos</small>
               </td>
             </ng-container>
             <ng-container matColumnDef="fecha">
