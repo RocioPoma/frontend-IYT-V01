@@ -127,10 +127,12 @@ export class SolicitudesService {
 }
 
 /** Texto y color de cada estado, para mostrarlos igual en todas las pantallas. */
-/** Duración del pase de jugador: definitivo o de 1 a 10 gestiones */
+/** Duración del pase de jugador: indefinido o de 1 a 3 gestiones (internamente "definitivo" = indefinido) */
 export const DURACIONES_PASE = [
-  { valor: 'definitivo', texto: 'Pase definitivo' },
-  ...Array.from({ length: 10 }, (_, i) => ({ valor: String(i + 1), texto: i === 0 ? '1 gestión' : `${i + 1} gestiones` })),
+  { valor: 'definitivo', texto: 'Indefinido' },
+  { valor: '1', texto: '1 gestión' },
+  { valor: '2', texto: '2 gestiones' },
+  { valor: '3', texto: '3 gestiones' },
 ];
 
 export const ESTADOS: Record<string, { texto: string; clase: string }> = {

@@ -65,8 +65,9 @@
       </mat-form-field>
       <div class="documento">
         <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegirDocumento($event)" #inputDoc />
-        <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>attach_file</mat-icon> Archivo adjunto (PDF o imagen)</button>
+        <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>attach_file</mat-icon> Adjuntar documentos</button>
         <span class="nombre-archivo">{{ documento?.name }}</span>
+        <small class="ayuda-docs">Adjuntar Cardex, CI, Certificado de nacimiento y Documento de la descendencia (padre o madre), en un solo PDF.</small>
         <a *ngIf="!documento && documentoActual" [href]="documentoActual" target="_blank" rel="noopener">Ver archivo actual</a>
       </div>
     </div>

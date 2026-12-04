@@ -44,8 +44,8 @@ import { leerToken } from '../shared/permisos';
         <mat-form-field appearance="fill" class="ancho">
           <mat-label>Motivo del pase{{ esDefinitivo ? '' : ' (opcional)' }}</mat-label>
           <textarea matInput [formControl]="motivo" rows="2" maxlength="500" [required]="esDefinitivo"></textarea>
-          <mat-hint *ngIf="esDefinitivo">Obligatorio para el pase definitivo.</mat-hint>
-          <mat-error>Escriba el motivo del pase definitivo (mínimo 5 caracteres).</mat-error>
+          <mat-hint *ngIf="esDefinitivo">Obligatorio para el pase indefinido.</mat-hint>
+          <mat-error>Escriba el motivo del pase indefinido (mínimo 5 caracteres).</mat-error>
         </mat-form-field>
         <mat-form-field appearance="fill" class="ancho">
           <mat-label>Comentario (opcional)</mat-label>
