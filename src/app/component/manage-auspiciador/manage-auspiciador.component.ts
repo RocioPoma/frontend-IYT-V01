@@ -1,4 +1,5 @@
 import { exportarPDF } from 'src/app/shared/reporte-pdf';
+import { puede } from 'src/app/shared/permisos';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogConfig } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
@@ -17,7 +18,9 @@ import { ConfirmationComponent } from '../dialog/confirmation/confirmation.compo
   styleUrls: ['./manage-auspiciador.component.scss']
 })
 export class ManageAuspiciadorComponent implements OnInit {
-  displayedColumns: string[] = ['numero', 'auspiciador','identificacion', 'telefono','sitio', 'acciones'];
+  /** Registrar, modificar o eliminar: administrador, comité técnico y presidente. Los demás (p. ej. comité disciplinario) solo ven. */
+  readonly editable = puede('AUSPICIO');
+  displayedColumns: string[] = ['numero', 'auspiciador','identificacion', 'telefono','sitio', ...(puede('AUSPICIO') ? ['acciones'] : [])];
   dataSource: any; //almacena los tatos extraidos del backend
   responseMessage: any;
 

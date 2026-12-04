@@ -8,7 +8,7 @@
       <div class="pestana"><app-solicitudes-jugador modo="comite" (cambio)="nJugadores = $event"></app-solicitudes-jugador></div>
     </mat-tab>
 
-    <mat-tab>
+    <mat-tab *ngIf="verEquipos">
       <ng-template mat-tab-label>Inscripción de equipos <span class="estado naranja" *ngIf="equipos.length">&nbsp;{{ equipos.length }}</span></ng-template>
       <div class="pestana">
         <p class="vacio" *ngIf="!equipos.length">No hay inscripciones por revisar.</p>

@@ -1,4 +1,4 @@
-import { puede } from '../shared/permisos';
+import { puede, rolActual } from '../shared/permisos';
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -24,6 +24,8 @@ export class BandejaComiteComponent implements OnInit {
   readonly editable = puede('GESTION');
   /** Visto bueno final de pases y jugadores: comité disciplinario / administrador */
   readonly puedeFinal = puede('REVISION_FINAL');
+  /** El comité disciplinario no interviene en la inscripción de equipos */
+  readonly verEquipos = rolActual() !== 'comite_disciplinario';
 
   nJugadores = 0;
   equipos: any[] = [];
@@ -40,7 +42,7 @@ export class BandejaComiteComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.cargarEquipos();
+    if (this.verEquipos) this.cargarEquipos();
     this.cargarPases();
   }
 
