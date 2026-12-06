@@ -199,14 +199,16 @@ export class JugadorEquipoComponent implements OnInit {
   generatePDF() {
     const c = this.dialogData.data_categoria || {};
     const filas = (this.dataEquipoJugador || []).map((j: any, i: number) => [
-      i + 1, j.ci, `${j.nombre} ${j.ap_paterno || ''} ${j.ap_materno || ''}`.trim(), j.edad, j.fecha_nac, '',
+      i + 1, j.ci, `${j.nombre} ${j.ap_paterno || ''} ${j.ap_materno || ''}`.trim(), j.edad, j.fecha_nac, '', '',
     ]);
     exportarPDF({
       titulo: `NÓMINA ${this.disciplina} - CLUB ${this.action}`.toUpperCase(),
       subtitulo: [c.numero_romano ? c.numero_romano + ' ' + (c.nombre_campeonato || '') : c.nombre_campeonato, c.gestion ? 'Gestión ' + c.gestion : ''].filter(Boolean).join(' · '),
-      columnas: ['Nº', 'CI', 'Nombre completo', 'Edad', 'Fecha de nacimiento', 'Firma'],
+      columnas: ['Nº', 'CI', 'Nombre completo', 'Edad', 'Fecha de nacimiento', 'Nro. de Polera', 'Firma'],
       filas,
       archivo: `nomina_${this.action}`.replace(/\s+/g, '_'),
+      // Ej.: NOMINA_FUTBOL LIBRE-CLUB TRES ESTRELLAS GESTION_2026
+      nombreArchivo: `NOMINA_${this.disciplina}-CLUB ${this.action}${c.gestion ? ' GESTION_' + c.gestion : ''}`.toUpperCase(),
     });
   }
 

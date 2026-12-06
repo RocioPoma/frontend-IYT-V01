@@ -98,6 +98,8 @@ export interface OpcionesReporte {
   archivo: string;
   orientacion?: 'portrait' | 'landscape';
   subtitulo?: string;
+  /** Nombre exacto del archivo (sin agregar la fecha). Ej.: NOMINA_FUTBOL LIBRE-CLUB TRES ESTRELLAS GESTION_2026 */
+  nombreArchivo?: string;
 }
 
 export function exportarPDF(o: OpcionesReporte): void {
@@ -114,5 +116,8 @@ export function exportarPDF(o: OpcionesReporte): void {
     didDrawPage: () => dibujarEncabezado(doc, o.titulo, o.subtitulo),
   });
 
-  guardarReporte(doc, o.titulo, `${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  const archivo = o.nombreArchivo
+    ? `${o.nombreArchivo.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim()}.pdf`
+    : `${o.archivo}_${new Date().toISOString().slice(0, 10)}.pdf`;
+  guardarReporte(doc, o.titulo, archivo);
 }
