@@ -91,6 +91,11 @@ export class SolicitudesService {
     return this.http.post<Msg>(`${this.url}/equipo/solicitar`, { id_club, id_contempla });
   }
 
+  /** El delegado cancela la solicitud enviada (campeonato en inscripciones): el equipo vuelve a borrador */
+  cancelarInscripcion(id_club: number, id_contempla: number | string) {
+    return this.http.post<Msg>(`${this.url}/equipo/cancelar`, { id_club, id_contempla });
+  }
+
   revisarEquipo(datos: { id_club: number; id_contempla: number | string; estado: 'aprobado' | 'observado' | 'rechazado'; observacion?: string }) {
     return this.http.patch<Msg>(`${this.url}/equipo/revisar`, datos);
   }

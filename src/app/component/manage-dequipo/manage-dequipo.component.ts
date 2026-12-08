@@ -199,6 +199,26 @@ export class ManageDequipoComponent implements OnInit {
     return this.esMiEquipo(e) && (e.estado === 'borrador' || e.estado === 'observado');
   }
 
+  /** El campeonato sigue en etapa de inscripciones (si aún no tiene estado, se permite) */
+  get enInscripciones(): boolean {
+    const estado = this.dataDcategoria?.estado_campeonato;
+    return !estado || estado === 'inscripciones';
+  }
+
+  /** Cancela la solicitud: el equipo vuelve a borrador para agregar o quitar jugadores y enviarla de nuevo */
+  cancelarInscripcion(e: any) {
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.data = { message: 'cancelar la solicitud de inscripción de ' + e.nombre_club + ' (podrá agregar o quitar jugadores y deberá enviarla otra vez)' };
+    const ref = this.dialog.open(ConfirmationComponent, dialogConfig);
+    ref.componentInstance.onEmitStatusChange.subscribe(() => {
+      ref.close();
+      this.solicitudes.cancelarInscripcion(e.id_club, e.id_contempla).subscribe({
+        next: (r: any) => { this.snackbarService.openSnackBar(r.message, 'success'); this.dataTable(e.id_contempla); },
+        error: (x: any) => this.snackbarService.openSnackBar(x.error?.message || GlobalCostants.genericError, GlobalCostants.error),
+      });
+    });
+  }
+
   solicitarInscripcion(e: any) {
     this.solicitudes.solicitarInscripcion(e.id_club, e.id_contempla).subscribe({
       next: (r: any) => { this.snackbarService.openSnackBar(r.message, 'success'); this.dataTable(e.id_contempla); },

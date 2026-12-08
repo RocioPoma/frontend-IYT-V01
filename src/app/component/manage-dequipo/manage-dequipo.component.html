@@ -32,6 +32,12 @@
                                 (click)="solicitarInscripcion(element)">
                                 <mat-icon>send</mat-icon> Solicitar inscripción
                             </button>
+                            <!-- Delegado: cancelar la solicitud enviada mientras el campeonato está en inscripciones -->
+                            <button mat-stroked-button color="warn" class="boton-solicitar"
+                                *ngIf="esMiEquipo(element) && element.estado === 'solicitado' && enInscripciones"
+                                (click)="cancelarInscripcion(element)">
+                                <mat-icon>undo</mat-icon> Cancelar inscripción
+                            </button>
                             <!-- Comité técnico -->
                             <ng-container *ngIf="puedeAprobar && element.estado === 'solicitado'">
                                 <button mat-icon-button color="primary" matTooltip="Aprobar inscripción" (click)="revisar(element, 'aprobado')">
