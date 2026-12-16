@@ -23,6 +23,7 @@ export interface SolicitudJugador {
   estado: EstadoSolicitud;
   observacion: string | null;
   fecha_solicitud_f: string | null;
+  fecha_actualizacion_f?: string | null;
   fecha_revision_f: string | null;
   solicitado_por_nombre: string | null;
   revisado_por_nombre: string | null;

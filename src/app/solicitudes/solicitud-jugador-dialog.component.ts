@@ -78,6 +78,11 @@ export class SolicitudJugadorDialogComponent {
     return this.data.solicitud?.club || this.data.jugador?.NombreClub || this.nombreClub || 'su club';
   }
 
+  /** Solicitud ya enviada al comité técnico (aún sin revisar): se puede corregir sin volver a enviarla */
+  get yaEnviada(): boolean {
+    return this.data.solicitud?.estado === 'pendiente';
+  }
+
   get documentoActual(): string | null {
     const d = this.data.solicitud?.documento || this.data.jugador?.documento;
     return d ? urlDocumentoPrivado(this.imgUrl, d) : null;

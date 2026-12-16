@@ -46,7 +46,7 @@ export class SolicitudesJugadorComponent implements OnInit {
   get columnas(): string[] {
     return this.modo === 'comite'
       ? ['foto', 'tipo', 'jugador', 'club', 'cambios', 'documento', 'estado', 'fecha', 'acciones']
-      : ['foto', 'tipo', 'jugador', 'estado', 'fecha', 'acciones'];
+      : ['foto', 'tipo', 'jugador', 'documento', 'estado', 'fecha', 'acciones'];
   }
 
   ngOnInit(): void {
@@ -102,7 +102,13 @@ export class SolicitudesJugadorComponent implements OnInit {
     return s.documento ? urlDocumentoPrivado(this.imgUrl, s.documento) : null;
   }
 
+  /** El delegado puede editar datos y archivos mientras el comité técnico no la revise (también ya enviada) */
   editable(s: SolicitudJugador): boolean {
+    return s.estado === 'borrador' || s.estado === 'observado' || s.estado === 'pendiente';
+  }
+
+  /** "Solicitar" solo para las que aún no se enviaron (borrador) o volvieron observadas */
+  porEnviar(s: SolicitudJugador): boolean {
     return s.estado === 'borrador' || s.estado === 'observado';
   }
 

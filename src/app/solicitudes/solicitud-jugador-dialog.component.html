@@ -68,16 +68,22 @@
         <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>attach_file</mat-icon> Adjuntar documentos</button>
         <span class="nombre-archivo">{{ documento?.name }}</span>
         <small class="ayuda-docs">Adjuntar Cardex, CI, Certificado de nacimiento y Documento de la descendencia (padre o madre), en un solo PDF.</small>
-        <a *ngIf="!documento && documentoActual" [href]="documentoActual" target="_blank" rel="noopener">Ver archivo actual</a>
+        <a *ngIf="!documento && documentoActual" [href]="documentoActual" target="_blank" rel="noopener">Ver documento actual</a>
       </div>
     </div>
   </form>
 </mat-dialog-content>
 
 <mat-dialog-actions align="center">
-  <button mat-flat-button color="primary" (click)="guardar(true)" [disabled]="guardando">
-    <mat-icon>send</mat-icon> {{ tipo === 'alta' ? 'Guardar y solicitar' : 'Solicitar actualización' }}
+  <!-- Ya enviada y aún sin revisar: se corrigen datos y archivos sin volver a enviarla -->
+  <button mat-flat-button color="primary" *ngIf="yaEnviada" (click)="guardar(false)" [disabled]="guardando">
+    <mat-icon>save</mat-icon> Guardar cambios
   </button>
-  <button mat-stroked-button (click)="guardar(false)" [disabled]="guardando">Guardar borrador</button>
+  <ng-container *ngIf="!yaEnviada">
+    <button mat-flat-button color="primary" (click)="guardar(true)" [disabled]="guardando">
+      <mat-icon>send</mat-icon> {{ tipo === 'alta' ? 'Guardar y solicitar' : 'Solicitar actualización' }}
+    </button>
+    <button mat-stroked-button (click)="guardar(false)" [disabled]="guardando">Guardar borrador</button>
+  </ng-container>
   <button mat-button mat-dialog-close>Cerrar</button>
 </mat-dialog-actions>
