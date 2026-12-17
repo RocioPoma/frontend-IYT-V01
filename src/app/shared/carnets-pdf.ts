@@ -1,4 +1,4 @@
-// Carnets de jugador (hoja oficio, 6 por página). Los datos del encabezado salen del campeonato:
+// Carnets de jugador (hoja oficio, 8 por página: 2 columnas × 4 filas). Los datos del encabezado salen del campeonato:
 // número en romanos, comunidad anfitriona, gestión y categoría; el logo es el del club anfitrión
 // (o el de la integración si no tiene) y la foto es la del jugador registrada en el sistema.
 import { jsPDF } from 'jspdf';
@@ -17,10 +17,10 @@ export interface DatosCarnets {
 }
 
 const ANCHO = 100;
-const ALTO = 90;
-const SEP = 4;
+const ALTO = 82;
+const SEP = 3;
 const POR_FILA = 2;
-const POR_PAGINA = 6;
+const POR_PAGINA = 8;
 
 /** Carga una imagen y la entrega como dataURL. Con "cuadrado" la recorta al centro (fotos). */
 function cargar(url: string, lado: number, cuadrado: boolean, formato: 'image/png' | 'image/jpeg'): Promise<{ datos: string; w: number; h: number } | null> {
@@ -65,7 +65,8 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
   const doc = new jsPDF('portrait', 'mm', 'legal');
   const anchoPag = doc.internal.pageSize.getWidth();
   const x0 = (anchoPag - (ANCHO * POR_FILA + SEP)) / 2; // carnets centrados
-  const y0 = 10;
+  const filas = POR_PAGINA / POR_FILA;
+  const y0 = (doc.internal.pageSize.getHeight() - (ALTO * filas + SEP * (filas - 1))) / 2;
 
   const titulo = `${(d.numeroRomano || '').trim().toUpperCase()} CAMPEONATO`.trim();
   const sede = [String(d.comunidadAnfitriona || '').toUpperCase(), d.gestion ? String(d.gestion) : ''].filter(Boolean).join(' - ');
@@ -82,7 +83,7 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
 
     // logo del club anfitrión (o de la integración) arriba a la derecha, sin deformarlo
     if (logo) {
-      const caja = 15;
+      const caja = 14;
       const esc = Math.min(caja / logo.w, caja / logo.h);
       const w = logo.w * esc, h = logo.h * esc;
       doc.addImage(logo.datos, 'PNG', x + ANCHO - 4 - caja + (caja - w) / 2, y + 4 + (caja - h) / 2, w, h, 'logo-anfitrion', 'FAST');
@@ -91,25 +92,26 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
     // encabezado
     doc.setTextColor(1, 50, 32);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.text(titulo, x + ANCHO / 2, y + 9, { align: 'center' });
-    doc.text('INTEGRACION YARETANENCE', x + ANCHO / 2, y + 13, { align: 'center' });
-    doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    if (sede) doc.text(sede, x + ANCHO / 2, y + 17, { align: 'center' });
+    doc.text(titulo, x + ANCHO / 2, y + 8, { align: 'center' });
+    doc.text('INTEGRACION YARETANENCE', x + ANCHO / 2, y + 11.8, { align: 'center' });
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    if (sede) doc.text(sede, x + ANCHO / 2, y + 15.4, { align: 'center' });
     const sub = doc.splitTextToSize('CARNET DE JUGADOR ' + d.categoria.toUpperCase(), ANCHO - 34);
-    doc.text(sub[0], x + ANCHO / 2, y + 21, { align: 'center' });
+    // la categoría puede ocupar dos líneas (p. ej. CARNET DE JUGADOR FUTBOL VARONES LIBRES)
+    doc.text(sub.slice(0, 2), x + ANCHO / 2, y + 19, { align: 'center', lineHeightFactor: 1.15 });
 
     // foto (3 x 3 cm): la del sistema o el recuadro vacío
     const foto = fotos[i];
-    if (foto) doc.addImage(foto.datos, 'JPEG', x + 5, y + 25, 30, 30, undefined, 'FAST');
+    if (foto) doc.addImage(foto.datos, 'JPEG', x + 5, y + 26, 28, 28, undefined, 'FAST');
     doc.setTextColor(0, 0, 0);
-    doc.rect(x + 5, y + 25, 30, 30);
+    doc.rect(x + 5, y + 26, 28, 28);
 
     // datos del jugador
-    doc.setFontSize(10);
-    const ancho = ANCHO - 44;
-    let ty = y + 30;
+    doc.setFontSize(9);
+    const ancho = ANCHO - 42;
+    let ty = y + 31;
     for (const linea of [
       `Club: ${d.club}`,
       `Nombre: ${j.nombre}`,
@@ -117,18 +119,18 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
       'Nro. Camiseta: .......',
     ]) {
       const partes = doc.splitTextToSize(linea, ancho);
-      doc.text(partes, x + 40, ty);
-      ty += 5 * partes.length;
+      doc.text(partes, x + 38, ty);
+      ty += 4.5 * partes.length;
     }
 
     // firmas
-    const fy = y + 67;
+    const fy = y + 70;
     const fw = 25, gap = 2.5, fx = x + (ANCHO - (fw * 3 + gap * 2)) / 2;
-    doc.setFontSize(8);
+    doc.setFontSize(7);
     ['Presidente', 'Jugador', 'Comité Técnico'].forEach((t, k) => {
       const lx = fx + k * (fw + gap);
       doc.line(lx, fy, lx + fw, fy);
-      doc.text(t, lx + fw / 2, fy + 5, { align: 'center' });
+      doc.text(t, lx + fw / 2, fy + 4, { align: 'center' });
     });
   });
 

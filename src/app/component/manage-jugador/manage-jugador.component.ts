@@ -134,17 +134,13 @@ export class ManageJugadorComponent implements OnInit {
   }
 
   //------------------- FOTO DESDE LA LISTA -------------------
-  /** Comité / administrador: cambia la foto directo. Delegado: abre la solicitud de actualización. */
+  /** Comité, administrador y delegado (jugadores de su club): la foto se cambia directo, sin aprobación. */
   get puedeCambiarFoto(): boolean {
     return this.esDelegado || this.role === 'admin';
   }
 
   cambiarFoto(jugador: any, input: HTMLInputElement) {
     if (!this.puedeCambiarFoto) return;
-    if (this.esDelegado) {
-      this.solicitarActualizacion(jugador);
-      return;
-    }
     this.jugadorFoto = jugador;
     input.click();
   }
