@@ -38,6 +38,7 @@ import { ManageDequipoComponent } from './manage-dequipo/manage-dequipo.componen
 import { EquipoComponent } from './dialog/equipo/equipo.component';
 import { ManageDpartidoComponent } from './manage-dpartido/manage-dpartido.component';
 import { JugadorEquipoComponent } from './dialog/jugador-equipo/jugador-equipo.component';
+import { TamanoHojaComponent } from './dialog/tamano-hoja/tamano-hoja.component';
 import { PartidoComponent } from './dialog/partido/partido.component';
 import { HechosPartidoComponent } from './dialog/hechos-partido/hechos-partido.component';
 import { ManajePaseJugadorComponent } from './manaje-pase-jugador/manaje-pase-jugador.component';
@@ -88,6 +89,7 @@ import { AuspiciadorComponent } from './dialog/auspiciador/auspiciador.component
     EquipoComponent,
     ManageDpartidoComponent,
     JugadorEquipoComponent,
+    TamanoHojaComponent,
     PartidoComponent,
     HechosPartidoComponent,
     ManajePaseJugadorComponent,

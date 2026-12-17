@@ -1,6 +1,7 @@
 import { puedeCarnets } from 'src/app/shared/permisos';
 import { environment } from 'src/environments/environment';
-import { exportarCarnets } from 'src/app/shared/carnets-pdf';
+import { exportarCarnets, TamanoHoja } from 'src/app/shared/carnets-pdf';
+import { TamanoHojaComponent } from '../tamano-hoja/tamano-hoja.component';
 import { Component, EventEmitter, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
@@ -203,7 +204,14 @@ export class JugadorEquipoComponent implements OnInit {
   //----------------- GENERAR CARNETS DE JUGADOR POR DISCIPLINA
 
   /** Carnets con los datos del campeonato (número romano, comunidad anfitriona, gestión), logo del club anfitrión y foto del jugador */
-  async generateCarnetsPDF() {
+  generateCarnetsPDF() {
+    // primero se pregunta el tamaño de hoja (oficio o carta)
+    this.dialog.open(TamanoHojaComponent, { width: '460px' }).afterClosed().subscribe((hoja) => {
+      if (hoja) this.descargarCarnets(hoja);
+    });
+  }
+
+  private async descargarCarnets(hoja: TamanoHoja) {
     const c = this.dialogData.data_categoria || {};
     this.ngxService.start();
     try {
@@ -216,7 +224,8 @@ export class JugadorEquipoComponent implements OnInit {
         gestion: c.gestion,
         logoAnfitrion: c.logo_club_anfitrion,
         urlArchivos: environment.apiUrl + '/uploads/img/',
-        archivo: 'CARNETS-' + this.disciplina + '-' + this.action + '.pdf',
+        archivo: 'CARNETS-' + this.disciplina + '-' + this.action + '-' + hoja.toUpperCase() + '.pdf',
+        hoja,
       });
     } finally {
       this.ngxService.stop();

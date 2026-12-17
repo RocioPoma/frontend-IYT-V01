@@ -1,4 +1,5 @@
-// Carnets de jugador (hoja oficio, 8 por página: 2 columnas × 4 filas). Los datos del encabezado salen del campeonato:
+// Carnets de jugador: 8 por página (2 columnas × 4 filas) en hoja OFICIO (carnets de 10 × 8,2 cm)
+// o CARTA (carnets de 10 × 6,4 cm); el diseño se adapta al tamaño de hoja. Los datos del encabezado salen del campeonato:
 // número en romanos, comunidad anfitriona, gestión y categoría; el logo es el del club anfitrión
 // (o el de la integración si no tiene) y la foto es la del jugador registrada en el sistema.
 import { jsPDF } from 'jspdf';
@@ -14,13 +15,32 @@ export interface DatosCarnets {
   logoAnfitrion?: string | null; // nombre del archivo del logo del club anfitrión
   urlArchivos: string;
   archivo: string;
+  /** Tamaño de hoja: 'oficio' (por defecto) o 'carta' */
+  hoja?: TamanoHoja;
 }
 
+export type TamanoHoja = 'oficio' | 'carta';
+
 const ANCHO = 100;
-const ALTO = 82;
 const SEP = 3;
 const POR_FILA = 2;
 const POR_PAGINA = 8;
+
+/** Medidas (mm) y tamaños de letra de cada diseño; las posiciones son relativas a la esquina del carnet. */
+const DISENOS = {
+  oficio: {
+    formato: 'legal', alto: 82, logo: 14,
+    letraTitulo: 9, yTitulo: [8, 11.8], letraSede: 8, ySede: 15.4, ySub: 19, anchoSub: ANCHO - 34, interlineaSub: 1.15,
+    foto: { x: 5, y: 26, lado: 28 }, letraDatos: 9, xDatos: 38, yDatos: 31, pasoDatos: 4.5,
+    yFirmas: 59, letraFirmas: 7, sepFirma: 4,
+  },
+  carta: {
+    formato: 'letter', alto: 64, logo: 11,
+    letraTitulo: 8, yTitulo: [6.5, 9.7], letraSede: 7, ySede: 12.8, ySub: 15.8, anchoSub: ANCHO - 30, interlineaSub: 1.1,
+    foto: { x: 5, y: 21.5, lado: 20 }, letraDatos: 8, xDatos: 29, yDatos: 25.5, pasoDatos: 3.9,
+    yFirmas: 46, letraFirmas: 6, sepFirma: 3,
+  },
+} as const;
 
 /** Carga una imagen y la entrega como dataURL. Con "cuadrado" la recorta al centro (fotos). */
 function cargar(url: string, lado: number, cuadrado: boolean, formato: 'image/png' | 'image/jpeg'): Promise<{ datos: string; w: number; h: number } | null> {
@@ -62,7 +82,9 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
     d.jugadores.map((j) => (j.foto ? cargar(d.urlArchivos + j.foto + '?ancho=320', 320, true, 'image/jpeg') : Promise.resolve(null))),
   );
 
-  const doc = new jsPDF('portrait', 'mm', 'legal');
+  const D = DISENOS[d.hoja || 'oficio'];
+  const ALTO = D.alto;
+  const doc = new jsPDF('portrait', 'mm', D.formato);
   const anchoPag = doc.internal.pageSize.getWidth();
   const x0 = (anchoPag - (ANCHO * POR_FILA + SEP)) / 2; // carnets centrados
   const filas = POR_PAGINA / POR_FILA;
@@ -83,35 +105,36 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
 
     // logo del club anfitrión (o de la integración) arriba a la derecha, sin deformarlo
     if (logo) {
-      const caja = 14;
+      const caja = D.logo;
       const esc = Math.min(caja / logo.w, caja / logo.h);
       const w = logo.w * esc, h = logo.h * esc;
-      doc.addImage(logo.datos, 'PNG', x + ANCHO - 4 - caja + (caja - w) / 2, y + 4 + (caja - h) / 2, w, h, 'logo-anfitrion', 'FAST');
+      doc.addImage(logo.datos, 'PNG', x + ANCHO - 3 - caja + (caja - w) / 2, y + 3 + (caja - h) / 2, w, h, 'logo-anfitrion', 'FAST');
     }
 
     // encabezado
     doc.setTextColor(1, 50, 32);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.text(titulo, x + ANCHO / 2, y + 8, { align: 'center' });
-    doc.text('INTEGRACION YARETANENCE', x + ANCHO / 2, y + 11.8, { align: 'center' });
+    doc.setFontSize(D.letraTitulo);
+    doc.text(titulo, x + ANCHO / 2, y + D.yTitulo[0], { align: 'center' });
+    doc.text('INTEGRACION YARETANENCE', x + ANCHO / 2, y + D.yTitulo[1], { align: 'center' });
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    if (sede) doc.text(sede, x + ANCHO / 2, y + 15.4, { align: 'center' });
-    const sub = doc.splitTextToSize('CARNET DE JUGADOR ' + d.categoria.toUpperCase(), ANCHO - 34);
+    doc.setFontSize(D.letraSede);
+    if (sede) doc.text(sede, x + ANCHO / 2, y + D.ySede, { align: 'center' });
+    const sub = doc.splitTextToSize('CARNET DE JUGADOR ' + d.categoria.toUpperCase(), D.anchoSub);
     // la categoría puede ocupar dos líneas (p. ej. CARNET DE JUGADOR FUTBOL VARONES LIBRES)
-    doc.text(sub.slice(0, 2), x + ANCHO / 2, y + 19, { align: 'center', lineHeightFactor: 1.15 });
+    doc.text(sub.slice(0, 2), x + ANCHO / 2, y + D.ySub, { align: 'center', lineHeightFactor: D.interlineaSub });
 
-    // foto (3 x 3 cm): la del sistema o el recuadro vacío
+    // foto: la del sistema o el recuadro vacío
     const foto = fotos[i];
-    if (foto) doc.addImage(foto.datos, 'JPEG', x + 5, y + 26, 28, 28, undefined, 'FAST');
+    const F = D.foto;
+    if (foto) doc.addImage(foto.datos, 'JPEG', x + F.x, y + F.y, F.lado, F.lado, undefined, 'FAST');
     doc.setTextColor(0, 0, 0);
-    doc.rect(x + 5, y + 26, 28, 28);
+    doc.rect(x + F.x, y + F.y, F.lado, F.lado);
 
     // datos del jugador
-    doc.setFontSize(9);
-    const ancho = ANCHO - 42;
-    let ty = y + 31;
+    doc.setFontSize(D.letraDatos);
+    const ancho = ANCHO - D.xDatos - 6;
+    let ty = y + D.yDatos;
     for (const linea of [
       `Club: ${d.club}`,
       `Nombre: ${j.nombre}`,
@@ -119,19 +142,18 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
       'Nro. Camiseta: .......',
     ]) {
       const partes = doc.splitTextToSize(linea, ancho);
-      doc.text(partes, x + 38, ty);
-      ty += 4.5 * partes.length;
+      doc.text(partes, x + D.xDatos, ty);
+      ty += D.pasoDatos * partes.length;
     }
 
-    // firmas
     // firmas por encima del diseño verde del pie del carnet
-    const fy = y + 59;
+    const fy = y + D.yFirmas;
     const fw = 25, gap = 2.5, fx = x + (ANCHO - (fw * 3 + gap * 2)) / 2;
-    doc.setFontSize(7);
+    doc.setFontSize(D.letraFirmas);
     ['Presidente', 'Jugador', 'Comité Técnico'].forEach((t, k) => {
       const lx = fx + k * (fw + gap);
       doc.line(lx, fy, lx + fw, fy);
-      doc.text(t, lx + fw / 2, fy + 4, { align: 'center' });
+      doc.text(t, lx + fw / 2, fy + D.sepFirma, { align: 'center' });
     });
   });
 
