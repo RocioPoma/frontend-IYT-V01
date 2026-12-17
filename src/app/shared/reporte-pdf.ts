@@ -85,8 +85,9 @@ export function registrarReporte(nombre: string): void {
 }
 
 /** Termina cualquier reporte: fecha, hora y usuario al pie de cada página, registro en la bitácora y descarga. */
-export function guardarReporte(doc: jsPDF, nombre: string, archivo: string): void {
-  dibujarPies(doc);
+export function guardarReporte(doc: jsPDF, nombre: string, archivo: string, conPie = true): void {
+  // Los carnets no llevan pie ("Generado el … por …" ni "Página x de y")
+  if (conPie) dibujarPies(doc);
   registrarReporte(nombre);
   doc.save(archivo);
 }

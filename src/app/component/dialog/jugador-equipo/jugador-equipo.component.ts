@@ -1,11 +1,11 @@
 import { puedeCarnets } from 'src/app/shared/permisos';
-import { exportarPDF } from 'src/app/shared/reporte-pdf';
 import { environment } from 'src/environments/environment';
 import { exportarCarnets } from 'src/app/shared/carnets-pdf';
 import { Component, EventEmitter, Inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { EquipoJugadorService } from 'src/app/servicios/equipo-jugador.service';
+import { exportarNomina } from 'src/app/shared/nomina-pdf';
 import { EquipoService } from 'src/app/servicios/equipo.service';
 import { JugadorService } from 'src/app/servicios/jugador.service';
 import { NgxUiLoaderService } from 'ngx-ui-loader';
@@ -197,19 +197,7 @@ export class JugadorEquipoComponent implements OnInit {
 
   //----------------- GENERAR REPORTE-NOMINA DE JUGADOR POR DISCIPLINA Y CLUB
   generatePDF() {
-    const c = this.dialogData.data_categoria || {};
-    const filas = (this.dataEquipoJugador || []).map((j: any, i: number) => [
-      i + 1, j.ci, `${j.nombre} ${j.ap_paterno || ''} ${j.ap_materno || ''}`.trim(), j.edad, j.fecha_nac, '', '',
-    ]);
-    exportarPDF({
-      titulo: `NÓMINA ${this.disciplina} - CLUB ${this.action}`.toUpperCase(),
-      subtitulo: [c.numero_romano ? c.numero_romano + ' ' + (c.nombre_campeonato || '') : c.nombre_campeonato, c.gestion ? 'Gestión ' + c.gestion : ''].filter(Boolean).join(' · '),
-      columnas: ['Nº', 'CI', 'Nombre completo', 'Edad', 'Fecha de nacimiento', 'Nro. de Polera', 'Firma'],
-      filas,
-      archivo: `nomina_${this.action}`.replace(/\s+/g, '_'),
-      // Ej.: NOMINA_FUTBOL LIBRE-CLUB TRES ESTRELLAS GESTION_2026
-      nombreArchivo: `NOMINA_${this.disciplina}-CLUB ${this.action}${c.gestion ? ' GESTION_' + c.gestion : ''}`.toUpperCase(),
-    });
+    exportarNomina({ categoria: this.dialogData.data_categoria, club: this.action, jugadores: this.dataEquipoJugador || [] });
   }
 
   //----------------- GENERAR CARNETS DE JUGADOR POR DISCIPLINA

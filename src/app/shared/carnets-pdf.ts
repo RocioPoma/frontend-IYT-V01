@@ -124,7 +124,8 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
     }
 
     // firmas
-    const fy = y + 70;
+    // firmas por encima del diseño verde del pie del carnet
+    const fy = y + 59;
     const fw = 25, gap = 2.5, fx = x + (ANCHO - (fw * 3 + gap * 2)) / 2;
     doc.setFontSize(7);
     ['Presidente', 'Jugador', 'Comité Técnico'].forEach((t, k) => {
@@ -134,5 +135,5 @@ export async function exportarCarnets(d: DatosCarnets): Promise<void> {
     });
   });
 
-  guardarReporte(doc, `Carnets ${d.categoria} - ${d.club}`, d.archivo);
+  guardarReporte(doc, `Carnets ${d.categoria} - ${d.club}`, d.archivo, false);
 }

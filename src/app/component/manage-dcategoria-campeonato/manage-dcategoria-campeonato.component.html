@@ -14,6 +14,11 @@
             </p>
             <div class="categoria-acciones">
                 <button mat-flat-button color="primary" (click)="handleDetalleAction(element)"><mat-icon>visibility</mat-icon> Administrar</button>
+                <!-- Delegado: nómina de su club si está registrado en esta categoría -->
+                <button mat-stroked-button class="btn-nomina" *ngIf="miEquipo(element)" (click)="generarNomina(element)"
+                    matTooltip="Generar la nómina de jugadores de mi club en PDF">
+                    <img src="assets/img/pdf-icono.png" alt="" width="20" height="20"> Generar nómina
+                </button>
                 <span class="espaciador"></span>
                 <ng-container *ngIf="role !== 'user'">
                     <button mat-icon-button color="primary" matTooltip="Editar" (click)="handleEditAction(element)"><mat-icon>edit</mat-icon></button>

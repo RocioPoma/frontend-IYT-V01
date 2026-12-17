@@ -11,6 +11,11 @@ export class EquipoService {
   constructor(private httpClient: HttpClient) { }
 
   //----------------------API PARA OBTENER O LISTAR DATOS -------------------todavia no se utilizo
+  /** Equipos del club del delegado (en qué categorías está inscrito) */
+  mios() {
+    return this.httpClient.get<any[]>(this.url + "/equipo/mios");
+  }
+
   getAll() {
     return this.httpClient.get(this.url + "/equipo/get_all/")
   }

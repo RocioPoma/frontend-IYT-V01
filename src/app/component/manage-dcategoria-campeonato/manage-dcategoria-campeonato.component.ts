@@ -9,7 +9,11 @@ import { GlobalCostants } from 'src/app/shared/global-constants';
 import { ConfirmationComponent } from '../dialog/confirmation/confirmation.component';
 import { DcategoriaCampeonatoComponent } from '../dialog/dcategoria-campeonato/dcategoria-campeonato.component';
 import { jwtDecode } from 'jwt-decode';
-import { rolPantalla } from '../../shared/permisos';
+import { rolPantalla, leerToken } from '../../shared/permisos';
+import { EquipoService } from 'src/app/servicios/equipo.service';
+import { EquipoJugadorService } from 'src/app/servicios/equipo-jugador.service';
+import { exportarNomina } from 'src/app/shared/nomina-pdf';
+import { forkJoin } from 'rxjs';
 
 @Component({
   standalone: false,
@@ -24,6 +28,9 @@ export class ManageDcategoriaCampeonatoComponent implements OnInit {
   arraycamp: any = [];
   id: string | null = ''; //Id Campeonato
   role: any;
+  /** Delegado: equipos de su club por categoría (id_contempla → equipo) */
+  misEquipos = new Map<number, any>();
+  esDelegado = leerToken()?.role === 'delegado';
 
   imgURL = '../../../assets/img/deportes/';
   extension = '.jpg';
@@ -34,12 +41,20 @@ export class ManageDcategoriaCampeonatoComponent implements OnInit {
     private snackbarService: SnackbarService,
     private dialog: MatDialog,
     private router: Router,
-    private route: ActivatedRoute) { }
+    private route: ActivatedRoute,
+    private equipoService: EquipoService,
+    private equipoJugadorService: EquipoJugadorService) { }
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id');
     this.dataTable(this.id);
     this.datosCampeonato(this.id);
+    if (this.esDelegado) {
+      this.equipoService.mios().subscribe({
+        next: (e) => { this.misEquipos = new Map((e || []).map((x: any) => [Number(x.id_contempla), x])); },
+        error: () => { },
+      });
+    }
 
     const token = localStorage.getItem('token');
     if (token) {
@@ -68,6 +83,30 @@ export class ManageDcategoriaCampeonatoComponent implements OnInit {
       },
       err => console.log(err)
     )
+  }
+
+  /** Equipo de mi club en esta categoría (si está registrado) */
+  miEquipo(categoria: any): any {
+    return this.misEquipos.get(Number(categoria.id));
+  }
+
+  /** Nómina de jugadores de mi club en la categoría (PDF) */
+  generarNomina(categoria: any) {
+    const equipo = this.miEquipo(categoria);
+    if (!equipo) return;
+    forkJoin({
+      datos: this.dcategoriacampeonatoService.getById(categoria.id),
+      jugadores: this.equipoJugadorService.get(equipo.id_club, categoria.id),
+    }).subscribe({
+      next: ({ datos, jugadores }: any) => {
+        if (!jugadores?.length) {
+          this.snackbarService.openSnackBar('Su equipo todavía no tiene jugadores en esta categoría', GlobalCostants.error);
+          return;
+        }
+        exportarNomina({ categoria: datos, club: equipo.nombre_club, jugadores });
+      },
+      error: (e) => this.snackbarService.openSnackBar(e.error?.message || GlobalCostants.genericError, GlobalCostants.error),
+    });
   }
 
   applyFilter(event: Event) {
