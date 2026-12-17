@@ -16,7 +16,7 @@ import { leerToken } from '../shared/permisos';
     <mat-dialog-content>
       <p class="aviso-flujo">
         <mat-icon>info</mat-icon>
-        <span>1) Usted solicita el pase · 2) el club de origen lo acepta · 3) el comité técnico lo aprueba · 4) el comité disciplinario da el visto bueno y el jugador pasa a su club.</span>
+        <span>1) Usted solicita el pase con la hoja de pase · 2) el comité técnico lo aprueba · 3) el comité disciplinario da el visto bueno y el jugador pasa a su club.</span>
       </p>
       <div class="buscar">
         <mat-form-field appearance="fill">
@@ -59,15 +59,16 @@ import { leerToken } from '../shared/permisos';
           </div>
           <div>
             <input type="file" class="ocultar" accept="application/pdf,image/*" (change)="elegir($event, 'documento')" #inputDoc />
-            <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>description</mat-icon> Adjuntar hoja de pase</button>
+            <button mat-stroked-button type="button" (click)="inputDoc.click()"><mat-icon>description</mat-icon> Adjuntar hoja de pase *</button>
             <span class="nombre-archivo"> {{ documento?.name }}</span>
           </div>
-          <small>PDF o imagen. Si aún no tiene la hoja de pase firmada, el club de origen puede adjuntarla al aceptar.</small>
+          <small>PDF o imagen. La <b>hoja de pase firmada es obligatoria</b>; la documentación es opcional.</small>
         </div>
       </ng-container>
     </mat-dialog-content>
     <mat-dialog-actions align="center">
-      <button mat-flat-button color="primary" [disabled]="!jugador || mismoClub || enviando || duracion.invalid || motivo.invalid" (click)="solicitar()"><mat-icon>send</mat-icon> Solicitar pase</button>
+      <button mat-flat-button color="primary" [disabled]="!jugador || mismoClub || enviando || duracion.invalid || motivo.invalid || !documento" (click)="solicitar()"
+        [matTooltip]="jugador && !mismoClub && !documento ? 'Adjunte la hoja de pase' : ''"><mat-icon>send</mat-icon> Solicitar pase</button>
       <button mat-button mat-dialog-close>Cerrar</button>
     </mat-dialog-actions>
   `,

@@ -52,8 +52,9 @@ export class BandejaComiteComponent implements OnInit {
 
   cargarPases(): void {
     // Comité técnico: aceptados por el club de origen · comité disciplinario: aprobados por el comité técnico
-    const estados = [this.editable ? 'aceptado_origen' : '', this.puedeFinal ? 'aprobado_tecnico' : ''].filter(Boolean);
-    this.solicitudes.pases((estados.length ? estados : ['aceptado_origen', 'aprobado_tecnico']).join(','))
+    // Comité técnico: pases solicitados (y antiguos aceptados por el club de origen) · disciplinario: aprobados por el técnico
+    const estados = [this.editable ? 'solicitado,aceptado_origen' : '', this.puedeFinal ? 'aprobado_tecnico' : ''].filter(Boolean);
+    this.solicitudes.pases((estados.length ? estados : ['solicitado', 'aceptado_origen', 'aprobado_tecnico']).join(','))
       .subscribe({ next: (p) => (this.pases = p), error: (e) => this.error(e) });
   }
 
